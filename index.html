@@ -1,0 +1,3633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<meta name="theme-color" id="themeColorMeta" content="#ffffff">
+<meta name="description" content="DaViN IA Studio: suite docente con IA, historial local y experiencia PWA premium">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DaViN IA">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<title>DaViN IA Studio — Suite Docente</title>
+<style>
+  /* ── GOOGLE FONTS ── */
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap');
+
+  :root {
+    --bg:            #ffffff;
+    --bg2:           #f7f8fc;
+    --bg3:           #eef1f7;
+    --border:        #dde2ec;
+    --border-active: #2563eb;
+    --text:          #0f1729;
+    --text-dim:      #4a5578;
+    --text-muted:    #94a3b8;
+    --accent:        #2563eb;
+    --accent2:       #d97706;
+    --accent3:       #dc2626;
+    --accent4:       #7c3aed;
+    --accent5:       #059669;
+    --glow:          rgba(37,99,235,0.10);
+    --card-bg:       #ffffff;
+    --shadow-sm:     0 1px 3px rgba(15,23,41,0.06), 0 1px 2px rgba(15,23,41,0.04);
+    --shadow-md:     0 4px 16px rgba(15,23,41,0.08), 0 1px 4px rgba(15,23,41,0.04);
+    --shadow-lg:     0 12px 40px rgba(15,23,41,0.12);
+    --font-head:     'DM Sans', sans-serif;
+    --font-mono:     'JetBrains Mono', monospace;
+    --font-body:     'DM Serif Display', serif;
+    --radius:        10px;
+    --radius-sm:     7px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg2);
+    color: var(--text);
+    font-family: var(--font-head);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* BACKGROUND (clean, no dark canvas) */
+  .bg-canvas { display: none; }
+  .grid-overlay { display: none; }
+
+  /* LAYOUT */
+  .app-shell {
+    position: relative; z-index: 1;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 0 24px;
+    height: 58px;
+    border-bottom: 1px solid var(--border);
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; color: inherit;
+  }
+
+  .logo-icon {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    display: block;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 10px rgba(15,23,41,0.18));
+    background: transparent;
+  }
+
+  .logo-text {
+    font-size: 17px; font-weight: 700; letter-spacing: -0.3px;
+    color: var(--text);
+  }
+
+  .logo-text span { color: var(--accent); font-weight: 800; }
+
+  .header-right {
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  /* AI SELECTOR */
+  .ai-selector {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .ai-selector:hover { border-color: var(--accent); color: var(--text); background: #fff; }
+
+  .ai-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent5);
+    box-shadow: 0 0 0 2px rgba(5,150,105,0.2);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .ai-dropdown {
+    position: absolute; top: calc(100% + 6px); right: 0;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px;
+    min-width: 270px;
+    display: none;
+    z-index: 200;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .ai-dropdown.open { display: block; animation: fadeIn 0.12s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .ai-option {
+    padding: 9px 11px; border-radius: var(--radius-sm);
+    cursor: pointer; transition: background 0.1s;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .ai-option:hover { background: var(--bg2); }
+  .ai-option.active { background: rgba(37,99,235,0.06); }
+
+  .ai-option-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .ai-option-desc { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+
+  .ai-badge {
+    font-size: 9px; font-family: var(--font-mono);
+    padding: 2px 6px; border-radius: 4px;
+    margin-left: auto; font-weight: 600;
+  }
+
+  .badge-free { background: rgba(5,150,105,0.1); color: var(--accent5); border: 1px solid rgba(5,150,105,0.2); }
+  .badge-key  { background: rgba(217,119,6,0.1); color: var(--accent2); border: 1px solid rgba(217,119,6,0.2); }
+
+  /* KEY CONFIG */
+  .key-section {
+    padding: 8px 10px;
+    border-top: 1px solid var(--border);
+    margin-top: 4px;
+  }
+
+  .key-section label {
+    font-size: 10px; color: var(--text-muted); font-family: var(--font-mono);
+    display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px;
+  }
+
+  .key-input-row { display: flex; gap: 6px; }
+
+  .key-input {
+    flex: 1;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text);
+    outline: none;
+  }
+
+  .key-input:focus { border-color: var(--accent); }
+
+  .btn-save-key {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-family: var(--font-head);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* INSTALL BTN */
+  .install-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 6px 14px;
+    font-family: var(--font-head);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: none;
+    align-items: center; gap: 6px;
+    transition: background 0.15s;
+  }
+
+  .install-btn:hover { background: #1d4ed8; }
+  .install-btn.visible { display: flex; }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    height: calc(100vh - 58px);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 16px 10px;
+    overflow-y: auto;
+    background: #ffffff;
+  }
+
+  .sidebar-section { margin-bottom: 20px; }
+
+  .sidebar-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 0 8px;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.12s;
+    border: 1px solid transparent;
+    margin-bottom: 1px;
+    text-decoration: none;
+    color: var(--text-dim);
+    font-size: 13.5px;
+    font-weight: 500;
+    position: relative;
+  }
+
+  .nav-item:hover {
+    background: var(--bg2);
+    color: var(--text);
+  }
+
+  .nav-item.active {
+    background: rgba(37,99,235,0.07);
+    border-color: rgba(37,99,235,0.18);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .nav-icon {
+    font-size: 16px;
+    width: 24px; text-align: center;
+    flex-shrink: 0;
+  }
+
+  .nav-badge {
+    margin-left: auto;
+    font-size: 9px;
+    font-family: var(--font-mono);
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: rgba(124,58,237,0.1);
+    color: var(--accent4);
+    border: 1px solid rgba(124,58,237,0.15);
+  }
+
+  /* ── CONTENT ── */
+  .content-area {
+    overflow-y: auto;
+    padding: 28px 32px;
+    background: var(--bg2);
+  }
+
+  .tool-view { display: none; }
+  .tool-view.active { display: block; animation: slideIn 0.18s ease; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* TOOL HEADER */
+  .tool-header {
+    margin-bottom: 24px;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+  }
+
+  .tool-title {
+    font-size: 24px; font-weight: 700; letter-spacing: -0.5px;
+    line-height: 1.2; color: var(--text);
+  }
+
+  .tool-subtitle {
+    font-size: 13px; color: var(--text-dim);
+    font-family: var(--font-mono);
+    margin-top: 4px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.15s, border-color 0.15s;
+  }
+
+  .card:hover { box-shadow: var(--shadow-md); border-color: #c8d3e8; }
+
+  .card-title {
+    font-size: 11px; font-weight: 600;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* ── FORMS ── */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 500;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  select,
+  textarea {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    color: var(--text);
+    font-family: var(--font-head);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
+  }
+
+  select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2394a3b8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+  select option { background: #fff; color: var(--text); }
+
+  textarea { resize: vertical; min-height: 80px; line-height: 1.55; }
+
+  /* TAGS INPUT */
+  .tags-container {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px;
+    display: flex; flex-wrap: wrap; gap: 6px;
+    min-height: 42px; cursor: text;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .tags-container:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.10); }
+
+  .tag {
+    background: rgba(37,99,235,0.08);
+    border: 1px solid rgba(37,99,235,0.2);
+    color: var(--accent);
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    display: flex; align-items: center; gap: 4px;
+    cursor: pointer;
+  }
+
+  .tag:hover { background: rgba(220,38,38,0.08); border-color: rgba(220,38,38,0.25); color: var(--accent3); }
+
+  .tag-input {
+    border: none !important; background: transparent !important;
+    padding: 3px 4px !important; min-width: 80px; flex: 1;
+    font-size: 13px !important; box-shadow: none !important;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    border: none; cursor: pointer;
+    font-family: var(--font-head);
+    font-size: 13.5px; font-weight: 600;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(37,99,235,0.25);
+  }
+
+  .btn-primary:hover { background: #1d4ed8; box-shadow: 0 4px 16px rgba(37,99,235,0.30); transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: #fff;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover { background: var(--bg2); color: var(--text); border-color: #c8d3e8; }
+
+  .btn-accent2 {
+    background: var(--accent2);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(217,119,6,0.2);
+  }
+  .btn-accent2:hover { background: #b45309; transform: translateY(-1px); }
+
+  .btn-accent4 {
+    background: var(--accent4);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(124,58,237,0.2);
+  }
+  .btn-accent4:hover { background: #6d28d9; transform: translateY(-1px); }
+
+  .btn-accent5 {
+    background: var(--accent5);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(5,150,105,0.2);
+  }
+  .btn-accent5:hover { background: #047857; transform: translateY(-1px); }
+
+  .btn-danger {
+    background: rgba(220,38,38,0.08);
+    color: var(--accent3);
+    border: 1px solid rgba(220,38,38,0.2);
+  }
+
+  .btn-danger:hover { background: rgba(220,38,38,0.14); }
+
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+
+  /* ── LOADING ── */
+  .loading-bar {
+    width: 100%; height: 3px;
+    background: var(--border);
+    border-radius: 3px;
+    margin: 14px 0;
+    overflow: hidden;
+    display: none;
+  }
+
+  .loading-bar.active { display: block; }
+
+  .loading-bar::after {
+    content: '';
+    display: block;
+    width: 40%; height: 100%;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    animation: loading 1.5s infinite;
+  }
+
+  @keyframes loading {
+    from { transform: translateX(-200%); }
+    to { transform: translateX(350%); }
+  }
+
+  /* ── OUTPUT ── */
+  .output-container {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-top: 16px;
+    display: none;
+    position: relative;
+    animation: fadeIn 0.25s ease;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .output-container.visible { display: block; }
+
+  .output-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .output-title {
+    font-size: 11px; font-family: var(--font-mono);
+    color: var(--accent); text-transform: uppercase; letter-spacing: 1px;
+    display: flex; align-items: center; gap: 6px;
+    font-weight: 600;
+  }
+
+  .output-actions { display: flex; gap: 6px; }
+
+  .output-content {
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .output-content h1, .output-content h2 {
+    font-family: var(--font-head);
+    font-weight: 700;
+    margin: 18px 0 8px;
+    color: var(--text);
+  }
+
+  .output-content h1 { font-size: 20px; }
+  .output-content h2 { font-size: 16px; color: var(--accent); }
+  .output-content h3 { font-size: 13px; font-family: var(--font-mono); color: var(--accent4); margin: 12px 0 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .output-content strong { color: var(--text); font-weight: 700; }
+  .output-content em { color: var(--text-dim); font-style: italic; }
+
+  .output-content ul, .output-content ol { padding-left: 20px; margin: 8px 0; }
+  .output-content li { margin: 4px 0; }
+
+  .output-content table {
+    width: 100%; border-collapse: collapse; margin: 14px 0;
+    font-size: 13px; font-family: var(--font-mono);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .output-content th {
+    background: var(--bg2); padding: 10px 12px;
+    border: 1px solid var(--border); text-align: left;
+    color: var(--text); font-weight: 600; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+
+  .output-content td {
+    padding: 8px 12px; border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+
+  .output-content tr:nth-child(even) td { background: var(--bg2); }
+
+  /* STREAMING */
+  .stream-cursor::after {
+    content: '▋';
+    color: var(--accent);
+    animation: blink 1s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* ── DIARIO ── */
+  .diario-list {
+    display: flex; flex-direction: column; gap: 8px;
+    max-height: 300px; overflow-y: auto;
+    margin-top: 12px;
+  }
+
+  .diario-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+
+  .diario-type {
+    width: 28px; height: 28px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+    background: var(--bg3);
+  }
+
+  .diario-meta { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-bottom: 3px; }
+  .diario-text { font-size: 13px; color: var(--text-dim); line-height: 1.45; }
+
+  .diario-controls {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  /* ── CHIPS ── */
+  .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .chip {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px; font-family: var(--font-mono);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.12s;
+    color: var(--text-dim);
+    background: #fff;
+    font-weight: 500;
+  }
+
+  .chip:hover { border-color: var(--accent); color: var(--accent); background: rgba(37,99,235,0.04); }
+
+  .chip.selected {
+    background: rgba(37,99,235,0.08);
+    border-color: rgba(37,99,235,0.35);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .chip.c2.selected { background: rgba(124,58,237,0.07); border-color: rgba(124,58,237,0.3); color: var(--accent4); }
+  .chip.c3.selected { background: rgba(217,119,6,0.07); border-color: rgba(217,119,6,0.3); color: var(--accent2); }
+  .chip.c4.selected { background: rgba(5,150,105,0.07); border-color: rgba(5,150,105,0.3); color: var(--accent5); }
+
+  /* ── STATS ── */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .stat-num {
+    font-size: 30px; font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 11px; color: var(--text-muted);
+    font-family: var(--font-mono);
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+
+  /* ── TOAST ── */
+  .toast-container {
+    position: fixed; bottom: 20px; right: 20px;
+    z-index: 1000; display: flex; flex-direction: column; gap: 8px;
+  }
+
+  .toast {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 16px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px;
+    box-shadow: var(--shadow-lg);
+    animation: toastIn 0.25s ease;
+    max-width: 320px;
+  }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(16px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ── DASHBOARD ── */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .dash-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .dash-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--card-accent, var(--accent));
+    opacity: 0; transition: opacity 0.15s;
+  }
+
+  .dash-card:hover { box-shadow: var(--shadow-md); border-color: #c8d3e8; transform: translateY(-2px); }
+  .dash-card:hover::before { opacity: 1; }
+
+  .dash-icon { font-size: 26px; margin-bottom: 10px; }
+  .dash-name { font-size: 14px; font-weight: 700; margin-bottom: 5px; color: var(--text); }
+  .dash-desc { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+
+  /* ── VAR TABS ── */
+  .var-tabs {
+    display: flex; gap: 4px; margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+  }
+
+  .var-tab {
+    padding: 8px 14px;
+    border-radius: 6px 6px 0 0;
+    font-size: 12px; font-family: var(--font-mono);
+    cursor: pointer; transition: all 0.12s;
+    color: var(--text-muted);
+    border: 1px solid transparent;
+    border-bottom: none;
+    margin-bottom: -1px;
+    font-weight: 500;
+  }
+
+  .var-tab:hover { color: var(--text); background: var(--bg2); }
+  .var-tab.active { background: #fff; border-color: var(--border); color: var(--accent); font-weight: 600; }
+
+  /* ── SLIDER ── */
+  input[type="range"] {
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--bg3);
+    border-radius: 2px;
+    outline: none;
+    width: 100%;
+    border: none; box-shadow: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+  }
+
+  .range-labels {
+    display: flex; justify-content: space-between;
+    font-size: 11px; font-family: var(--font-mono);
+    color: var(--text-muted); margin-top: 4px;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    main { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .sidebar.mobile-open { display: block; position: fixed; inset: 58px 0 0; z-index: 90; overflow-y: auto; background: #fff; box-shadow: var(--shadow-lg); }
+    .dashboard-grid { grid-template-columns: 1fr 1fr; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .content-area { padding: 16px; }
+  }
+
+  @media (max-width: 480px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #c8d3e8; }
+
+  /* ── TOGGLE ── */
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .toggle-row:last-child { border-bottom: none; }
+
+  .toggle-label { font-size: 13px; color: var(--text); font-weight: 500; }
+  .toggle-sub { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+
+  .toggle {
+    width: 38px; height: 21px;
+    background: var(--bg3);
+    border-radius: 11px;
+    cursor: pointer;
+    position: relative;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .toggle.on { background: rgba(5,150,105,0.2); border-color: var(--accent5); }
+
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 15px; height: 15px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    transition: transform 0.2s, background 0.2s;
+  }
+
+  .toggle.on::after { transform: translateX(17px); background: var(--accent5); }
+
+  /* ── FP CASOS ── */
+  .sector-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+
+  .sector-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.12s;
+    font-size: 13px; font-weight: 500;
+    color: var(--text-dim);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .sector-card:hover { border-color: var(--accent); color: var(--accent); box-shadow: var(--shadow-md); }
+  .sector-card.selected { background: rgba(124,58,237,0.06); border-color: rgba(124,58,237,0.35); color: var(--accent4); font-weight: 600; }
+  .sector-icon { font-size: 22px; margin-bottom: 6px; }
+
+  /* ── MOBILE MENU ── */
+  .mobile-menu-btn {
+    display: none;
+    background: none; border: 1px solid var(--border);
+    color: var(--text-dim); border-radius: 7px; padding: 6px 10px;
+    font-size: 15px; cursor: pointer;
+  }
+
+  @media (max-width: 768px) { .mobile-menu-btn { display: flex; } }
+
+  /* ── NIVEL BADGES ── */
+  .nivel-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px; border-radius: 4px;
+    font-size: 11px; font-family: var(--font-mono); font-weight: 600;
+  }
+  .nivel-eso  { background: rgba(5,150,105,0.08);  color: var(--accent5); border: 1px solid rgba(5,150,105,0.2); }
+  .nivel-bach { background: rgba(37,99,235,0.08);  color: var(--accent);  border: 1px solid rgba(37,99,235,0.2); }
+  .nivel-fp   { background: rgba(124,58,237,0.08); color: var(--accent4); border: 1px solid rgba(124,58,237,0.2); }
+
+  /* ── HISTORIAL ── */
+  .hist-list { display: flex; flex-direction: column; gap: 7px; max-height: 400px; overflow-y: auto; }
+
+  .hist-item {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 11px 14px; cursor: pointer; transition: all 0.12s;
+    display: flex; gap: 12px; align-items: center;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .hist-item:hover { border-color: var(--accent); box-shadow: var(--shadow-md); }
+  .hist-icon { font-size: 18px; flex-shrink: 0; }
+  .hist-info { flex: 1; min-width: 0; }
+  .hist-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+  .hist-meta { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 2px; }
+  .hist-del { color: var(--text-muted); cursor: pointer; padding: 4px; transition: color 0.12s; flex-shrink: 0; }
+  .hist-del:hover { color: var(--accent3); }
+
+  .empty-state {
+    text-align: center; padding: 40px;
+    color: var(--text-muted); font-family: var(--font-mono); font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .empty-icon { font-size: 36px; margin-bottom: 12px; opacity: 0.3; }
+
+  /* ── TEMA: BLANCO (default) ── */
+  /* Los temas se aplican dinámicamente via JS */
+
+  /* ── THEME PICKER ── */
+  .theme-picker-btn {
+    display: flex; align-items: center; gap: 7px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    transition: all 0.15s;
+    position: relative;
+  }
+  .theme-picker-btn:hover { border-color: var(--accent); color: var(--text); background: var(--card-bg); }
+
+  .theme-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid rgba(0,0,0,0.12);
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .theme-dropdown {
+    position: absolute; top: calc(100% + 6px); right: 0;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px;
+    min-width: 200px;
+    display: none;
+    z-index: 300;
+    box-shadow: var(--shadow-lg);
+  }
+  .theme-dropdown.open { display: block; animation: fadeIn 0.12s ease; }
+
+  .theme-dropdown-title {
+    font-size: 10px; color: var(--text-muted); font-family: var(--font-mono);
+    text-transform: uppercase; letter-spacing: 1px;
+    padding: 2px 8px 8px;
+  }
+
+  .theme-option {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 8px;
+    cursor: pointer; transition: background 0.1s;
+    font-size: 13px; color: var(--text);
+  }
+  .theme-option:hover { background: var(--bg2); }
+  .theme-option.active { background: rgba(37,99,235,0.08); font-weight: 600; }
+
+  .theme-swatch {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid rgba(0,0,0,0.12);
+    flex-shrink: 0;
+  }
+  .theme-check { margin-left: auto; color: var(--accent); font-size: 14px; }
+
+  /* STUDIO OVERRIDES (radius) */
+  :root {
+    --radius: 22px;
+    --radius-sm: 14px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    transition: background 0.3s, color 0.3s;
+  }
+
+  .bg-canvas,
+  .grid-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .bg-canvas {
+    background:
+      radial-gradient(circle at 18% 12%, rgba(88, 148, 255, 0.20), transparent 0 23%),
+      radial-gradient(circle at 78% 10%, rgba(230, 178, 81, 0.15), transparent 0 16%),
+      radial-gradient(circle at 85% 78%, rgba(82, 220, 184, 0.12), transparent 0 18%);
+    filter: blur(10px);
+    opacity: 0.95;
+  }
+
+  .grid-overlay {
+    opacity: 0.18;
+    background-image:
+      linear-gradient(rgba(134, 160, 211, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(134, 160, 211, 0.08) 1px, transparent 1px);
+    background-size: 34px 34px;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.8), transparent 88%);
+  }
+
+  .app-shell {
+    padding: 18px;
+    gap: 18px;
+  }
+
+  header {
+    height: auto;
+    min-height: 76px;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    background: var(--bg);
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  header::after {
+    content: none;
+  }
+
+  .logo { gap: 14px; }
+
+  .logo-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 8px rgba(37,99,235,0.25));
+    background: transparent;
+    border: none;
+  }
+
+  .logo-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .logo-text {
+    font-size: 21px;
+    letter-spacing: -0.6px;
+    color: var(--text);
+  }
+
+  .logo-text span { color: var(--accent2); }
+
+  .logo-meta {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .header-right { gap: 12px; }
+
+  .header-pill {
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    color: var(--text-dim);
+    font-size: 11px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.4px;
+  }
+
+  .ai-selector,
+  .install-btn,
+  .mobile-menu-btn,
+  .theme-picker-btn {
+    min-height: 42px;
+    border-radius: 14px;
+  }
+
+  .ai-selector {
+    background: var(--bg2);
+    border-color: var(--border);
+    color: var(--text-dim);
+    box-shadow: none;
+  }
+
+  .ai-selector:hover {
+    background: var(--bg3);
+    border-color: var(--border-active);
+    color: var(--text);
+  }
+
+  .ai-dropdown {
+    background: var(--bg);
+    border-color: var(--border);
+  }
+
+  .ai-option:hover,
+  .ai-option.active { background: var(--bg2); }
+
+  .key-section { border-top-color: rgba(123, 159, 224, 0.18); }
+
+  .key-input {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(123, 159, 224, 0.18);
+  }
+
+  .btn-save-key,
+  .install-btn,
+  .btn-primary {
+    background: linear-gradient(135deg, #5da9ff, #2a67f6);
+    box-shadow: 0 12px 30px rgba(42, 103, 246, 0.25);
+  }
+
+  .btn-save-key:hover,
+  .install-btn:hover,
+  .btn-primary:hover { background: linear-gradient(135deg, #78bbff, #3b78ff); }
+
+  main {
+    grid-template-columns: 284px 1fr;
+    gap: 18px;
+    height: auto;
+    min-height: calc(100vh - 112px);
+  }
+
+  .sidebar {
+    padding: 18px 14px;
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    background: var(--bg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .sidebar-spotlight {
+    margin-bottom: 18px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background: var(--bg2);
+    box-shadow: none;
+  }
+
+  .spotlight-kicker {
+    margin-bottom: 10px;
+    color: var(--accent2);
+    font-size: 10px;
+    font-family: var(--font-mono);
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+  }
+
+  .spotlight-title {
+    font-size: 28px;
+    line-height: 1;
+    letter-spacing: -0.8px;
+    color: var(--text);
+    margin-bottom: 0;
+  }
+
+  .spotlight-copy { display: none; }
+
+  .spotlight-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .spotlight-tags span {
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 10px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .sidebar-label { color: var(--text-muted); }
+
+  .nav-item {
+    padding: 12px 12px;
+    border-radius: 16px;
+    color: var(--text-dim);
+  }
+
+  .nav-item:hover { background: var(--bg2); }
+
+  .nav-item.active {
+    background: rgba(37,99,235,0.08);
+    border-color: rgba(37,99,235,0.2);
+    color: var(--accent);
+    box-shadow: none;
+  }
+
+  .nav-icon {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: var(--bg2);
+  }
+
+  .content-area {
+    padding: 4px 0 20px;
+    background: transparent;
+  }
+
+  .tool-view.active { animation: fadeUp 0.28s ease; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-banner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .hero-copy,
+  .hero-panel,
+  .tool-header,
+  .card,
+  .stat-card,
+  .dash-card,
+  .hist-item,
+  .sector-card,
+  .diario-item,
+  .output-container {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .hero-copy::before,
+  .hero-panel::before,
+  .tool-header::before,
+  .card::before,
+  .stat-card::before,
+  .dash-card::before,
+  .hist-item::before,
+  .sector-card::before,
+  .diario-item::before,
+  .output-container::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), transparent 38%);
+    pointer-events: none;
+  }
+
+  .hero-copy,
+  .hero-panel {
+    padding: 22px 24px;
+    border-radius: 28px;
+  }
+
+  .hero-copy {
+    background: var(--bg);
+  }
+
+  .hero-kicker {
+    margin-bottom: 8px;
+    color: var(--accent2);
+    font-size: 11px;
+    font-family: var(--font-mono);
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+  }
+
+  .hero-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .hero-title {
+    max-width: none;
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1;
+    letter-spacing: -1px;
+    color: var(--text);
+  }
+
+  .hero-subcopy { display: none; }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .signal-list,
+  .hero-pills {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, max-content));
+    gap: 8px;
+  }
+
+  .signal-card,
+  .hero-pill {
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(123, 159, 224, 0.12);
+    color: var(--text-dim);
+    font-size: 11px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+
+  .signal-list,
+  .hero-mini-grid,
+  .quick-settings-grid {
+    display: grid;
+    gap: 10px;
+  }
+
+  .signal-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 16px;
+  }
+
+  .quick-setting {
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+  }
+
+  .signal-card {
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+  }
+
+  .signal-card strong,
+  .quick-setting strong {
+    display: block;
+    margin-top: 7px;
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .tool-header {
+    margin-bottom: 18px;
+    padding: 22px 24px;
+    border-radius: 24px;
+  }
+
+  .tool-title {
+    font-size: clamp(28px, 3vw, 36px);
+    color: var(--text);
+    letter-spacing: -0.9px;
+  }
+
+  .tool-subtitle {
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  .stats-row {
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .stat-card {
+    border-radius: 24px;
+    padding: 18px 20px;
+  }
+
+  .stat-num {
+    color: var(--accent);
+    font-size: 36px;
+  }
+
+  .stat-label { color: var(--text-dim); }
+
+  .card,
+  .output-container,
+  .hist-item,
+  .sector-card,
+  .diario-item { border-radius: 24px; }
+
+  .card {
+    padding: 22px;
+    margin-bottom: 16px;
+  }
+
+  .card-title,
+  label,
+  .output-title { color: var(--text-dim); }
+
+  .card-title {
+    font-size: 10px;
+    letter-spacing: 1.6px;
+  }
+
+  .card:hover,
+  .hist-item:hover,
+  .sector-card:hover,
+  .dash-card:hover {
+    border-color: rgba(108, 184, 255, 0.28);
+    box-shadow: var(--shadow-md);
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="password"],
+  select,
+  textarea,
+  .tags-container {
+    background: var(--bg);
+    border-color: var(--border);
+    color: var(--text);
+    border-radius: 16px;
+  }
+
+  input::placeholder,
+  textarea::placeholder { color: var(--text-muted); }
+
+  input:focus,
+  select:focus,
+  textarea:focus,
+  .tags-container:focus-within {
+    border-color: var(--border-active);
+    box-shadow: 0 0 0 4px var(--glow);
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237f99c1' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+
+  select option {
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .btn {
+    border-radius: 16px;
+    min-height: 44px;
+  }
+
+  .btn-secondary {
+    background: var(--bg2);
+    color: var(--text-dim);
+    border-color: var(--border);
+  }
+
+  .btn-secondary:hover {
+    background: var(--bg3);
+    border-color: var(--border-active);
+    color: var(--text);
+  }
+
+  .btn-accent2 {
+    background: linear-gradient(135deg, #f1be5d, #d59422);
+    box-shadow: 0 12px 30px rgba(213, 148, 34, 0.24);
+  }
+
+  .btn-accent4 {
+    background: linear-gradient(135deg, #a493ff, #6b5ff0);
+    box-shadow: 0 12px 30px rgba(107, 95, 240, 0.24);
+  }
+
+  .btn-accent5 {
+    background: linear-gradient(135deg, #59e0c0, #139f8b);
+    box-shadow: 0 12px 30px rgba(19, 159, 139, 0.24);
+  }
+
+  .btn-danger {
+    background: rgba(255, 124, 128, 0.10);
+    border-color: rgba(255, 124, 128, 0.22);
+    color: #ffb5b8;
+  }
+
+  .btn-danger:hover { background: rgba(255, 124, 128, 0.16); }
+
+  .chip,
+  .var-tab {
+    background: var(--bg2);
+    border-color: var(--border);
+    color: var(--text-dim);
+  }
+
+  .chip:hover,
+  .var-tab:hover {
+    border-color: var(--border-active);
+    color: var(--text);
+    background: var(--bg3);
+  }
+
+  .chip.selected,
+  .var-tab.active {
+    background: rgba(37,99,235,0.08);
+    border-color: rgba(37,99,235,0.25);
+    color: var(--accent);
+  }
+
+  .dash-card {
+    min-height: 190px;
+    padding: 22px;
+    border-radius: 24px;
+    background: var(--card-bg);
+  }
+
+  .dash-card::after {
+    content: 'Abrir';
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+    color: var(--text-muted);
+    font-size: 10px;
+    font-family: var(--font-mono);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .dash-card::before {
+    height: 100%;
+    inset: auto auto 0 0;
+    width: 100%;
+    opacity: 0.18;
+    background: linear-gradient(140deg, transparent 35%, var(--card-accent, var(--accent)) 100%);
+    transition: opacity 0.18s, transform 0.18s;
+    transform: translateY(24%);
+  }
+
+  .dash-card:hover::before {
+    opacity: 0.26;
+    transform: translateY(16%);
+  }
+
+  .dash-icon {
+    width: 52px;
+    height: 52px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    margin-bottom: 16px;
+    background: rgba(255, 255, 255, 0.07);
+    font-size: 24px;
+  }
+
+  .dash-name {
+    margin-bottom: 8px;
+    font-size: 17px;
+    color: var(--text);
+  }
+
+  .dash-desc {
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+
+  .output-content,
+  .diario-text,
+  .hist-meta { color: var(--text-dim); }
+
+  .output-content h1,
+  .output-content h2,
+  .output-content h3,
+  .hist-name,
+  .toggle-label { color: var(--text); }
+
+  .loading-bar { background: var(--bg3); }
+
+  .loading-bar::after {
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .toast {
+    background: var(--bg);
+    border-color: var(--border);
+    color: var(--text);
+  }
+
+  @media (max-width: 1080px) {
+    .signal-list,
+    .quick-settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 900px) {
+    .desktop-only { display: none; }
+
+    main { grid-template-columns: 1fr; }
+
+    .sidebar.mobile-open {
+      inset: 92px 18px 18px;
+      border-radius: 28px;
+      background: var(--bg);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .app-shell {
+      padding: 12px;
+      gap: 14px;
+    }
+
+    header {
+      padding: 14px 16px;
+      border-radius: 22px;
+    }
+
+    .logo-icon {
+      width: 42px;
+      height: 42px;
+    }
+
+    .logo-text { font-size: 19px; }
+    .logo-meta { display: none; }
+
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .dashboard-grid { grid-template-columns: 1fr; }
+
+    .hero-pills,
+    .signal-list,
+    .quick-settings-grid { grid-template-columns: 1fr; }
+
+    .content-area { padding: 0 0 12px; }
+
+    .hero-copy,
+    .hero-panel,
+    .tool-header,
+    .card,
+    .output-container {
+      padding: 20px;
+      border-radius: 22px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-canvas"></div>
+<div class="grid-overlay"></div>
+
+<div class="app-shell">
+  <!-- HEADER -->
+  <header>
+    <a class="logo" onclick="navigate('dashboard')">
+      <img class="logo-icon" src="data:image/png;base64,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" alt="DaViN IA">
+      <div class="logo-copy">
+        <div class="logo-text">DaViN<span> IA</span></div>
+        <div class="logo-meta">Studio docente · generador premium</div>
+      </div>
+    </a>
+
+    <div class="header-right">
+      <div class="header-pill desktop-only">Local-first · PWA docente</div>
+
+      <button class="install-btn" id="installBtn" onclick="installPWA()">
+        ⬇ Instalar App
+      </button>
+
+      <div class="ai-selector" id="aiSelectorBtn" onclick="toggleAiDropdown()">
+        <div class="ai-dot"></div>
+        <span id="currentAiName">Groq</span>
+        <span style="color:var(--text-muted);font-size:10px">▼</span>
+
+        <div class="ai-dropdown" id="aiDropdown">
+          <div style="padding:8px 12px;font-size:10px;font-family:var(--font-mono);color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Seleccionar IA</div>
+
+          <div class="ai-option" onclick="selectAI('claude','Claude (Anthropic)','claude-sonnet-4-20250514','anthropic')">
+            <span style="font-size:18px">🤖</span>
+            <div>
+              <div class="ai-option-name">Claude Sonnet</div>
+              <div class="ai-option-desc">Anthropic · Alta calidad</div>
+            </div>
+            <span class="ai-badge badge-key">API KEY</span>
+          </div>
+
+          <div class="ai-option active" onclick="selectAI('groq-fast','Groq Llama 3.1','llama-3.1-8b-instant','groq')">
+            <span style="font-size:18px">⚡</span>
+            <div>
+              <div class="ai-option-name">Groq Llama 3.1 8B</div>
+              <div class="ai-option-desc">Groq · Muy rápido · plan gratis</div>
+            </div>
+            <span class="ai-badge badge-key">API KEY</span>
+          </div>
+
+          <div class="ai-option" onclick="selectAI('groq-deepseek','Groq DeepSeek R1 Distill','deepseek-r1-distill-llama-70b','groq')">
+            <span style="font-size:18px">🧠</span>
+            <div>
+              <div class="ai-option-name">Groq DeepSeek R1</div>
+              <div class="ai-option-desc">Groq · Razonamiento</div>
+            </div>
+            <span class="ai-badge badge-key">API KEY</span>
+          </div>
+
+          <div class="ai-option" onclick="selectAI('openrouter-free','OpenRouter Free','openrouter/free','openrouter')">
+            <span style="font-size:18px">🆓</span>
+            <div>
+              <div class="ai-option-name">OpenRouter Free Router</div>
+              <div class="ai-option-desc">Router gratis automático</div>
+            </div>
+            <span class="ai-badge badge-free">GRATIS</span>
+          </div>
+
+          <div class="ai-option" onclick="selectAI('openrouter-llama','Llama 3.2 3B','meta-llama/llama-3.2-3b-instruct:free','openrouter')">
+            <span style="font-size:18px">🦙</span>
+            <div>
+              <div class="ai-option-name">Llama 3.2 3B</div>
+              <div class="ai-option-desc">Meta vía OpenRouter · Free</div>
+            </div>
+            <span class="ai-badge badge-free">GRATIS</span>
+          </div>
+
+          <div class="ai-option" onclick="selectAI('openrouter-qwen','Qwen 3 4B','qwen/qwen3-4b:free','openrouter')">
+            <span style="font-size:18px">🐉</span>
+            <div>
+              <div class="ai-option-name">Qwen 3 4B</div>
+              <div class="ai-option-desc">Alibaba vía OpenRouter · Free</div>
+            </div>
+            <span class="ai-badge badge-free">GRATIS</span>
+          </div>
+
+          <div class="ai-option" onclick="selectAI('openrouter-qwen-coder','Qwen 3 Coder','qwen/qwen3-coder:free','openrouter')">
+            <span style="font-size:18px">💻</span>
+            <div>
+              <div class="ai-option-name">Qwen 3 Coder</div>
+              <div class="ai-option-desc">Qwen vía OpenRouter · Free</div>
+            </div>
+            <span class="ai-badge badge-free">GRATIS</span>
+          </div>
+
+          <div class="ai-option" onclick="selectAI('openrouter-trinity-mini','Trinity Mini','arcee-ai/trinity-mini:free','openrouter')">
+            <span style="font-size:18px">✨</span>
+            <div>
+              <div class="ai-option-name">Trinity Mini</div>
+              <div class="ai-option-desc">Arcee vía OpenRouter · Free</div>
+            </div>
+            <span class="ai-badge badge-free">GRATIS</span>
+          </div>
+
+          <div class="ai-option" onclick="selectAI('openrouter-trinity-large','Trinity Large','arcee-ai/trinity-large-preview:free','openrouter')">
+            <span style="font-size:18px">🚀</span>
+            <div>
+              <div class="ai-option-name">Trinity Large Preview</div>
+              <div class="ai-option-desc">Arcee vía OpenRouter · Free</div>
+            </div>
+            <span class="ai-badge badge-free">GRATIS</span>
+          </div>
+
+          <!-- API KEYS -->
+          <div class="key-section">
+            <div id="keyFields"><!-- populated dynamically --></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="theme-picker-btn" id="themePickerBtn" onclick="toggleThemePicker(event)">
+        <span class="theme-dot" id="themePickerDot"></span>
+        <span style="font-size:10px">▼</span>
+        <div class="theme-dropdown" id="themeDropdown">
+          <div class="theme-dropdown-title">🎨 Tema de color</div>
+          <div class="theme-option" data-theme="white" onclick="setTheme('white')">
+            <span class="theme-swatch" style="background:#ffffff;border-color:#dde2ec"></span>
+            Blanco
+            <span class="theme-check" id="check-white">✓</span>
+          </div>
+          <div class="theme-option" data-theme="blue" onclick="setTheme('blue')">
+            <span class="theme-swatch" style="background:#eff6ff;border-color:#bfdbfe"></span>
+            Azul suave
+            <span class="theme-check" id="check-blue" style="display:none">✓</span>
+          </div>
+          <div class="theme-option" data-theme="green" onclick="setTheme('green')">
+            <span class="theme-swatch" style="background:#f0fdf4;border-color:#bbf7d0"></span>
+            Verde menta
+            <span class="theme-check" id="check-green" style="display:none">✓</span>
+          </div>
+          <div class="theme-option" data-theme="purple" onclick="setTheme('purple')">
+            <span class="theme-swatch" style="background:#faf5ff;border-color:#e9d5ff"></span>
+            Lavanda
+            <span class="theme-check" id="check-purple" style="display:none">✓</span>
+          </div>
+          <div class="theme-option" data-theme="warm" onclick="setTheme('warm')">
+            <span class="theme-swatch" style="background:#fffbeb;border-color:#fde68a"></span>
+            Cálido
+            <span class="theme-check" id="check-warm" style="display:none">✓</span>
+          </div>
+          <div class="theme-option" data-theme="dark" onclick="setTheme('dark')">
+            <span class="theme-swatch" style="background:#050b17;border-color:#1e3a5f"></span>
+            Oscuro
+            <span class="theme-check" id="check-dark" style="display:none">✓</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- SIDEBAR -->
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-spotlight">
+        <div class="spotlight-kicker">DaViN IA</div>
+        <div class="spotlight-title">Studio</div>
+        <div class="spotlight-tags">
+          <span>Privado</span>
+          <span>PWA</span>
+          <span>IA flexible</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Principal</div>
+        <a class="nav-item active" id="nav-dashboard" onclick="navigate('dashboard')">
+          <span class="nav-icon">🏠</span> Dashboard
+        </a>
+        <a class="nav-item" id="nav-historial" onclick="navigate('historial')">
+          <span class="nav-icon">📂</span> Historial
+        </a>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Herramientas</div>
+        <a class="nav-item" id="nav-rubricas" onclick="navigate('rubricas')">
+          <span class="nav-icon">🎯</span> Rúbricas
+        </a>
+        <a class="nav-item" id="nav-examenes" onclick="navigate('examenes')">
+          <span class="nav-icon">📝</span> Exámenes
+        </a>
+        <a class="nav-item" id="nav-ud" onclick="navigate('ud')">
+          <span class="nav-icon">📚</span> Unidad Didáctica
+        </a>
+        <a class="nav-item" id="nav-adaptador" onclick="navigate('adaptador')">
+          <span class="nav-icon">🔄</span> Adaptador
+          <span class="nav-badge">NEE</span>
+        </a>
+        <a class="nav-item" id="nav-diario" onclick="navigate('diario')">
+          <span class="nav-icon">📊</span> Diario Docente
+        </a>
+        <a class="nav-item" id="nav-casos" onclick="navigate('casos')">
+          <span class="nav-icon">🏭</span> Casos FP
+        </a>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Sistema</div>
+        <a class="nav-item" id="nav-config" onclick="navigate('config')">
+          <span class="nav-icon">⚙️</span> Configuración
+        </a>
+      </div>
+    </nav>
+
+    <!-- CONTENT -->
+    <div class="content-area" id="contentArea">
+
+      <!-- DASHBOARD -->
+      <div class="tool-view active" id="view-dashboard">
+        <div class="hero-banner">
+          <div class="hero-copy">
+            <div style="margin-bottom:10px;">
+              <div style="font-size:22px;font-weight:800;letter-spacing:-0.5px;color:var(--text);">Bienvenido a <span style="color:var(--accent);">DaViN IA</span> 👋</div>
+              <div style="font-size:13px;color:var(--text-muted);font-family:var(--font-mono);margin-top:2px;">Suite IA docente premium · ESO · Bachiller · FP</div>
+            </div>
+            <div class="hero-actions">
+              <button class="btn btn-primary" onclick="navigate('examenes')">📝 Crear examen</button>
+              <button class="btn btn-secondary" onclick="navigate('rubricas')">🎯 Rúbricas</button>
+              <button class="btn btn-secondary" onclick="navigate('config')">⚙️ Ajustar IA y claves</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-row" id="dashStats">
+          <div class="stat-card"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Generaciones</div></div>
+          <div class="stat-card"><div class="stat-num" id="statRubricas">0</div><div class="stat-label">Rúbricas</div></div>
+          <div class="stat-card"><div class="stat-num" id="statExamenes">0</div><div class="stat-label">Exámenes</div></div>
+          <div class="stat-card"><div class="stat-num" id="statAlumnos">0</div><div class="stat-label">Alumnos diario</div></div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="dash-card" style="--card-accent:var(--accent)" onclick="navigate('rubricas')">
+            <div class="dash-icon">🎯</div>
+            <div class="dash-name">Rúbricas</div>
+            <div class="dash-desc">Criterios, niveles y pesos.</div>
+          </div>
+          <div class="dash-card" style="--card-accent:var(--accent2)" onclick="navigate('examenes')">
+            <div class="dash-icon">📝</div>
+            <div class="dash-name">Exámenes</div>
+            <div class="dash-desc">Variantes rápidas y limpias.</div>
+          </div>
+          <div class="dash-card" style="--card-accent:var(--accent4)" onclick="navigate('ud')">
+            <div class="dash-icon">📚</div>
+            <div class="dash-name">Unidad Didáctica</div>
+            <div class="dash-desc">Sesiones, tiempos y criterios.</div>
+          </div>
+          <div class="dash-card" style="--card-accent:var(--accent5)" onclick="navigate('adaptador')">
+            <div class="dash-icon">🔄</div>
+            <div class="dash-name">Adaptador</div>
+            <div class="dash-desc">Versiones NEE, estándar y avanzada.</div>
+          </div>
+          <div class="dash-card" style="--card-accent:#f59e0b" onclick="navigate('diario')">
+            <div class="dash-icon">📊</div>
+            <div class="dash-name">Diario</div>
+            <div class="dash-desc">Observaciones e informes.</div>
+          </div>
+          <div class="dash-card" style="--card-accent:var(--accent3)" onclick="navigate('casos')">
+            <div class="dash-icon">🏭</div>
+            <div class="dash-name">Casos FP</div>
+            <div class="dash-desc">Supuestos prácticos por sector.</div>
+          </div>
+        </div>
+
+        <div class="card" id="quickStartCard">
+          <div class="card-title">Ajustes rápidos</div>
+          <div class="quick-settings-grid">
+            <div class="quick-setting">
+              <span>IA</span>
+              <strong>Se cambia desde la cabecera</strong>
+            </div>
+            <div class="quick-setting">
+              <span>Claves</span>
+              <strong>Configuración</strong>
+            </div>
+            <div class="quick-setting">
+              <span>Documentos</span>
+              <strong>Historial local</strong>
+            </div>
+            <div class="quick-setting">
+              <span>Instalación</span>
+              <strong>App lista para móvil</strong>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="navigate('config')">⚙️ Configurar claves</button>
+            <button class="btn btn-secondary" onclick="navigate('historial')">📂 Abrir historial</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RÚBRICAS -->
+      <div class="tool-view" id="view-rubricas">
+        <div class="tool-header">
+          <div>
+            <div class="tool-title">🎯 Generador de Rúbricas</div>
+            <div class="tool-subtitle">Crea rúbricas de evaluación detalladas y alineadas con normativa</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📋 Configurar rúbrica</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Materia / Módulo</label>
+              <input type="text" id="rub_materia" placeholder="Ej: Matemáticas, Inglés, DAM...">
+            </div>
+            <div class="form-group">
+              <label>Nivel educativo</label>
+              <select id="rub_nivel">
+                <option value="ESO 1º">ESO 1º</option>
+                <option value="ESO 2º">ESO 2º</option>
+                <option value="ESO 3º">ESO 3º</option>
+                <option value="ESO 4º">ESO 4º</option>
+                <option value="Bachillerato 1º">Bachillerato 1º</option>
+                <option value="Bachillerato 2º">Bachillerato 2º</option>
+                <option value="FP Básica">FP Básica</option>
+                <option value="CFGM">CFGM (Grado Medio)</option>
+                <option value="CFGS">CFGS (Grado Superior)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tipo de actividad</label>
+              <select id="rub_tipo">
+                <option>Trabajo escrito</option>
+                <option>Proyecto grupal</option>
+                <option>Presentación oral</option>
+                <option>Práctica de laboratorio</option>
+                <option>Práctica en empresa</option>
+                <option>Debate</option>
+                <option>Examen práctico</option>
+                <option>Portfolio</option>
+                <option>Investigación</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Nº de criterios</label>
+              <select id="rub_criterios">
+                <option value="4">4 criterios</option>
+                <option value="5" selected>5 criterios</option>
+                <option value="6">6 criterios</option>
+                <option value="7">7 criterios</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Niveles de desempeño</label>
+              <select id="rub_niveles">
+                <option value="3">3 niveles (Básico/Medio/Avanzado)</option>
+                <option value="4" selected>4 niveles (Insuf/Suf/Bien/Excelen)</option>
+                <option value="5">5 niveles (1 a 5)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Normativa</label>
+              <select id="rub_normativa">
+                <option>LOMLOE</option>
+                <option>LOE (Bachillerato)</option>
+                <option>LOGSE (FP antigua)</option>
+                <option>Sin referencia normativa</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label>Descripción de la actividad</label>
+              <textarea id="rub_descripcion" rows="3" placeholder="Describe qué van a hacer los alumnos, objetivos principales, contexto..."></textarea>
+            </div>
+            <div class="form-group full">
+              <label>Competencias clave a evaluar (opcionales)</label>
+              <div class="chip-group" id="rub_competencias">
+                <div class="chip" onclick="toggleChip(this)">CCL</div>
+                <div class="chip" onclick="toggleChip(this)">STEM</div>
+                <div class="chip" onclick="toggleChip(this)">CD</div>
+                <div class="chip" onclick="toggleChip(this)">CPSAA</div>
+                <div class="chip" onclick="toggleChip(this)">CC</div>
+                <div class="chip" onclick="toggleChip(this)">CE</div>
+                <div class="chip" onclick="toggleChip(this)">CCEC</div>
+              </div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="generarRubrica()">🎯 Generar Rúbrica</button>
+            <button class="btn btn-secondary" onclick="clearForm('rub')">✕ Limpiar</button>
+          </div>
+        </div>
+
+        <div class="loading-bar" id="rub_loading"></div>
+
+        <div class="output-container" id="rub_output">
+          <div class="output-header">
+            <div class="output-title">✅ Rúbrica generada</div>
+            <div class="output-actions">
+              <button class="btn btn-secondary" style="padding:6px 12px;font-size:12px" onclick="copyOutput('rub_content')">📋 Copiar</button>
+              <button class="btn btn-accent2" style="padding:6px 12px;font-size:12px" onclick="downloadOutput('rub_content','rubrica')">⬇ Descargar</button>
+              <button class="btn btn-accent5" style="padding:6px 12px;font-size:12px" onclick="saveToHistorial('rubricas','rub_content')">💾 Guardar</button>
+            </div>
+          </div>
+          <div class="output-content" id="rub_content"></div>
+        </div>
+      </div>
+
+      <!-- EXÁMENES -->
+      <div class="tool-view" id="view-examenes">
+        <div class="tool-header">
+          <div>
+            <div class="tool-title">📝 Generador de Exámenes</div>
+            <div class="tool-subtitle">Con variantes anti-copia y múltiples tipos de pregunta</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📋 Configurar examen</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Materia</label>
+              <input type="text" id="ex_materia" placeholder="Ej: Física y Química">
+            </div>
+            <div class="form-group">
+              <label>Nivel</label>
+              <select id="ex_nivel">
+                <option>ESO 1º</option><option>ESO 2º</option><option>ESO 3º</option>
+                <option>ESO 4º</option><option>Bachillerato 1º</option>
+                <option>Bachillerato 2º</option><option>CFGM</option><option>CFGS</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Nº de variantes</label>
+              <select id="ex_variantes">
+                <option value="1">1 versión</option>
+                <option value="2">2 variantes (A/B)</option>
+                <option value="3" selected>3 variantes (A/B/C)</option>
+                <option value="4">4 variantes (A/B/C/D)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Duración (minutos)</label>
+              <input type="number" id="ex_duracion" value="55" min="15" max="180">
+            </div>
+            <div class="form-group">
+              <label>Idioma de salida</label>
+              <select id="ex_language">
+                <option value="auto">Auto</option>
+                <option value="en">English</option>
+                <option value="es">Español</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label>Tema / Unidad</label>
+              <textarea id="ex_tema" rows="2" placeholder="Describe el tema, contenidos o pega el temario del que quieres que salgan las preguntas..."></textarea>
+            </div>
+            <div class="form-group full">
+              <label>Tipos de pregunta a incluir</label>
+              <div class="chip-group">
+                <div class="chip selected" onclick="toggleChip(this)">Test múltiple</div>
+                <div class="chip selected" onclick="toggleChip(this)">Desarrollo corto</div>
+                <div class="chip" onclick="toggleChip(this)">Problema / cálculo</div>
+                <div class="chip" onclick="toggleChip(this)">Verdadero/Falso</div>
+                <div class="chip" onclick="toggleChip(this)">Relacionar columnas</div>
+                <div class="chip" onclick="toggleChip(this)">Completar huecos</div>
+                <div class="chip" onclick="toggleChip(this)">Pregunta práctica</div>
+                <div class="chip" onclick="toggleChip(this)">Análisis de caso</div>
+              </div>
+            </div>
+            <div class="form-group full">
+              <label>Instrucciones adicionales</label>
+              <textarea id="ex_instrucciones" rows="2" placeholder="Ej: Incluir soluciones, nivel de dificultad medio-alto, evitar preguntas de memoria pura..."></textarea>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-accent2" onclick="generarExamen()">📝 Generar Examen</button>
+            <button class="btn btn-secondary" onclick="clearForm('ex')">✕ Limpiar</button>
+          </div>
+        </div>
+
+        <div class="loading-bar" id="ex_loading"></div>
+
+        <div class="output-container" id="ex_output">
+          <div class="output-header">
+            <div class="output-title">✅ Examen generado</div>
+            <div class="output-actions">
+              <button class="btn btn-secondary" style="padding:6px 12px;font-size:12px" onclick="copyOutput('ex_content')">📋 Copiar</button>
+              <button class="btn btn-accent2" style="padding:6px 12px;font-size:12px" onclick="downloadOutput('ex_content','examen')">⬇ Descargar</button>
+              <button class="btn btn-accent5" style="padding:6px 12px;font-size:12px" onclick="saveToHistorial('examenes','ex_content')">💾 Guardar</button>
+            </div>
+          </div>
+          <div class="output-content" id="ex_content"></div>
+        </div>
+      </div>
+
+      <!-- UNIDAD DIDÁCTICA -->
+      <div class="tool-view" id="view-ud">
+        <div class="tool-header">
+          <div>
+            <div class="tool-title">📚 Planificador UD</div>
+            <div class="tool-subtitle">Unidades didácticas completas alineadas con LOMLOE / normativa FP</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📋 Configurar Unidad Didáctica</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Materia / Módulo</label>
+              <input type="text" id="ud_materia" placeholder="Ej: Sistemas Informáticos">
+            </div>
+            <div class="form-group">
+              <label>Nivel</label>
+              <select id="ud_nivel">
+                <option>ESO 1º</option><option>ESO 2º</option><option>ESO 3º</option>
+                <option>ESO 4º</option><option>Bachillerato 1º</option><option>Bachillerato 2º</option>
+                <option>CFGM</option><option>CFGS</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Horas disponibles</label>
+              <input type="number" id="ud_horas" value="12" min="2" max="60">
+            </div>
+            <div class="form-group">
+              <label>Nº de sesiones</label>
+              <input type="number" id="ud_sesiones" value="6" min="1" max="30">
+            </div>
+            <div class="form-group full">
+              <label>Título de la UD</label>
+              <input type="text" id="ud_titulo" placeholder="Ej: Introducción a los sistemas operativos">
+            </div>
+            <div class="form-group full">
+              <label>Contenidos principales</label>
+              <textarea id="ud_contenidos" rows="3" placeholder="Lista los contenidos o el temario que debe cubrir la unidad..."></textarea>
+            </div>
+            <div class="form-group full">
+              <label>Metodología preferida</label>
+              <div class="chip-group">
+                <div class="chip selected" onclick="toggleChip(this)">Clase magistral</div>
+                <div class="chip" onclick="toggleChip(this)">ABP</div>
+                <div class="chip" onclick="toggleChip(this)">Aprendizaje cooperativo</div>
+                <div class="chip" onclick="toggleChip(this)">Flipped classroom</div>
+                <div class="chip" onclick="toggleChip(this)">Gamificación</div>
+                <div class="chip" onclick="toggleChip(this)">Talleres prácticos</div>
+              </div>
+            </div>
+            <div class="form-group full">
+              <label>Contexto del aula (opcional)</label>
+              <textarea id="ud_contexto" rows="2" placeholder="Nº de alumnos, recursos disponibles, alumnos con NEE, alumnos avanzados..."></textarea>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-accent4" onclick="generarUD()">📚 Generar UD Completa</button>
+            <button class="btn btn-secondary" onclick="clearForm('ud')">✕ Limpiar</button>
+          </div>
+        </div>
+
+        <div class="loading-bar" id="ud_loading"></div>
+
+        <div class="output-container" id="ud_output">
+          <div class="output-header">
+            <div class="output-title">✅ Unidad Didáctica generada</div>
+            <div class="output-actions">
+              <button class="btn btn-secondary" style="padding:6px 12px;font-size:12px" onclick="copyOutput('ud_content')">📋 Copiar</button>
+              <button class="btn btn-accent2" style="padding:6px 12px;font-size:12px" onclick="downloadOutput('ud_content','unidad_didactica')">⬇ Descargar</button>
+              <button class="btn btn-accent5" style="padding:6px 12px;font-size:12px" onclick="saveToHistorial('ud','ud_content')">💾 Guardar</button>
+            </div>
+          </div>
+          <div class="output-content" id="ud_content"></div>
+        </div>
+      </div>
+
+      <!-- ADAPTADOR -->
+      <div class="tool-view" id="view-adaptador">
+        <div class="tool-header">
+          <div>
+            <div class="tool-title">🔄 Adaptador de Contenido</div>
+            <div class="tool-subtitle">Genera versiones NEE, estándar y avanzada de cualquier material</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📋 Texto a adaptar</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Materia</label>
+              <input type="text" id="adap_materia" placeholder="Ej: Historia">
+            </div>
+            <div class="form-group">
+              <label>Nivel original</label>
+              <select id="adap_nivel">
+                <option>ESO 1º</option><option>ESO 2º</option><option>ESO 3º</option>
+                <option>ESO 4º</option><option>Bachillerato 1º</option><option>Bachillerato 2º</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label>Texto / Material a adaptar</label>
+              <textarea id="adap_texto" rows="6" placeholder="Pega aquí el texto de tus apuntes, el libro de texto, un ejercicio... La IA generará múltiples versiones adaptadas."></textarea>
+            </div>
+            <div class="form-group full">
+              <label>¿Qué versiones generar?</label>
+              <div class="chip-group">
+                <div class="chip c4 selected" onclick="toggleChip(this)">🟢 NEE / Simplificada</div>
+                <div class="chip selected" onclick="toggleChip(this)">🔵 Estándar</div>
+                <div class="chip c2 selected" onclick="toggleChip(this)">🟣 Avanzada / Enriquecida</div>
+                <div class="chip c3 selected" onclick="toggleChip(this)">📖 Glosario de términos</div>
+                <div class="chip c3 selected" onclick="toggleChip(this)">❓ 10 preguntas test</div>
+                <div class="chip c4" onclick="toggleChip(this)">🗣️ Lenguaje fácil (ARASAAC)</div>
+              </div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-accent5" onclick="generarAdaptacion()">🔄 Adaptar Contenido</button>
+            <button class="btn btn-secondary" onclick="clearForm('adap')">✕ Limpiar</button>
+          </div>
+        </div>
+
+        <div class="loading-bar" id="adap_loading"></div>
+
+        <div class="output-container" id="adap_output">
+          <div class="output-header">
+            <div class="output-title">✅ Contenido adaptado</div>
+            <div class="output-actions">
+              <button class="btn btn-secondary" style="padding:6px 12px;font-size:12px" onclick="copyOutput('adap_content')">📋 Copiar</button>
+              <button class="btn btn-accent2" style="padding:6px 12px;font-size:12px" onclick="downloadOutput('adap_content','adaptacion')">⬇ Descargar</button>
+              <button class="btn btn-accent5" style="padding:6px 12px;font-size:12px" onclick="saveToHistorial('adaptaciones','adap_content')">💾 Guardar</button>
+            </div>
+          </div>
+          <div class="output-content" id="adap_content"></div>
+        </div>
+      </div>
+
+      <!-- DIARIO -->
+      <div class="tool-view" id="view-diario">
+        <div class="tool-header">
+          <div>
+            <div class="tool-title">📊 Diario Docente IA</div>
+            <div class="tool-subtitle">Registra incidencias y genera informes de tutoría inteligentes</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">➕ Nueva entrada</div>
+          <div class="diario-controls">
+            <div class="form-group">
+              <label>Alumno</label>
+              <input type="text" id="dia_alumno" placeholder="Nombre del alumno">
+            </div>
+            <div class="form-group">
+              <label>Grupo / Clase</label>
+              <input type="text" id="dia_grupo" placeholder="Ej: 3ºA, DAM1...">
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:12px">
+            <label>Tipo de entrada</label>
+            <div class="chip-group">
+              <div class="chip selected" id="chip_incidencia" onclick="selectDiarioTipo(this,'incidencia')">⚠️ Incidencia</div>
+              <div class="chip" id="chip_positivo" onclick="selectDiarioTipo(this,'positivo')">⭐ Positivo</div>
+              <div class="chip" id="chip_academico" onclick="selectDiarioTipo(this,'academico')">📚 Académico</div>
+              <div class="chip" id="chip_conducta" onclick="selectDiarioTipo(this,'conducta')">🚦 Conducta</div>
+              <div class="chip" id="chip_familia" onclick="selectDiarioTipo(this,'familia')">👨‍👩‍👧 Familia</div>
+              <div class="chip" id="chip_nota" onclick="selectDiarioTipo(this,'nota')">📝 Nota general</div>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:12px">
+            <label>Observación</label>
+            <textarea id="dia_texto" rows="3" placeholder="Describe lo ocurrido, el comportamiento, la observación académica..."></textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="addDiarioEntry()">➕ Añadir entrada</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📋 Entradas registradas (<span id="diarioCount">0</span>)</div>
+          <div class="diario-list" id="diarioList">
+            <div class="empty-state"><div class="empty-icon">📊</div>No hay entradas. Comienza registrando observaciones.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🤖 Generar informe con IA</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Filtrar por alumno (opcional)</label>
+              <input type="text" id="dia_filtro_alumno" placeholder="Dejar vacío para informe general">
+            </div>
+            <div class="form-group">
+              <label>Tipo de informe</label>
+              <select id="dia_tipo_informe">
+                <option>Informe de tutoría</option>
+                <option>Informe para familia</option>
+                <option>Acta de reunión de evaluación</option>
+                <option>Informe de conducta</option>
+                <option>Resumen del grupo</option>
+                <option>Alumnos en riesgo</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-accent4" onclick="generarInformeDiario()">📊 Generar Informe IA</button>
+            <button class="btn btn-danger" onclick="clearDiario()">🗑 Vaciar diario</button>
+          </div>
+        </div>
+
+        <div class="loading-bar" id="dia_loading"></div>
+
+        <div class="output-container" id="dia_output">
+          <div class="output-header">
+            <div class="output-title">✅ Informe generado</div>
+            <div class="output-actions">
+              <button class="btn btn-secondary" style="padding:6px 12px;font-size:12px" onclick="copyOutput('dia_content')">📋 Copiar</button>
+              <button class="btn btn-accent2" style="padding:6px 12px;font-size:12px" onclick="downloadOutput('dia_content','informe_tutoria')">⬇ Descargar</button>
+            </div>
+          </div>
+          <div class="output-content" id="dia_content"></div>
+        </div>
+      </div>
+
+      <!-- CASOS FP -->
+      <div class="tool-view" id="view-casos">
+        <div class="tool-header">
+          <div>
+            <div class="tool-title">🏭 Simulador Casos FP</div>
+            <div class="tool-subtitle">Casos prácticos reales por sector profesional con evaluación IA</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🏗 Selecciona sector profesional</div>
+          <div class="sector-grid">
+            <div class="sector-card" onclick="selectSector(this,'Informática y Telecomunicaciones')"><div class="sector-icon">💻</div>Informática</div>
+            <div class="sector-card" onclick="selectSector(this,'Sanidad y Salud')"><div class="sector-icon">🏥</div>Sanidad</div>
+            <div class="sector-card" onclick="selectSector(this,'Administración y Empresa')"><div class="sector-icon">📊</div>Administración</div>
+            <div class="sector-card" onclick="selectSector(this,'Electricidad y Electrónica')"><div class="sector-icon">⚡</div>Electricidad</div>
+            <div class="sector-card" onclick="selectSector(this,'Hostelería y Turismo')"><div class="sector-icon">🍽️</div>Hostelería</div>
+            <div class="sector-card" onclick="selectSector(this,'Comercio y Marketing')"><div class="sector-icon">🛒</div>Comercio</div>
+            <div class="sector-card" onclick="selectSector(this,'Mecánica y Automoción')"><div class="sector-icon">🔧</div>Automoción</div>
+            <div class="sector-card" onclick="selectSector(this,'Química y Laboratorio')"><div class="sector-icon">🧪</div>Química</div>
+            <div class="sector-card" onclick="selectSector(this,'Imagen y Sonido')"><div class="sector-icon">🎬</div>Imagen</div>
+            <div class="sector-card" onclick="selectSector(this,'Construcción y Edificación')"><div class="sector-icon">🏗</div>Construcción</div>
+            <div class="sector-card" onclick="selectSector(this,'Logística y Transporte')"><div class="sector-icon">🚛</div>Logística</div>
+            <div class="sector-card" onclick="selectSector(this,'Educación y Servicios')"><div class="sector-icon">👶</div>Educación</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">⚙️ Parámetros del caso</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Módulo / Asignatura</label>
+              <input type="text" id="fp_modulo" placeholder="Ej: Bases de Datos, Anatomía...">
+            </div>
+            <div class="form-group">
+              <label>Nivel FP</label>
+              <select id="fp_nivel">
+                <option>CFGM</option>
+                <option>CFGS</option>
+                <option>FP Básica</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Dificultad del caso</label>
+              <select id="fp_dificultad">
+                <option>Iniciación (sin experiencia previa)</option>
+                <option value="medio">Medio (conocimientos básicos)</option>
+                <option value="avanzado">Avanzado (próximos a trabajar)</option>
+                <option value="profesional">Profesional (nivel real empresa)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Trabajo en</label>
+              <select id="fp_trabajo">
+                <option>Individual</option>
+                <option>Parejas</option>
+                <option>Grupo (3-5 personas)</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label>Contexto específico (opcional)</label>
+              <textarea id="fp_contexto" rows="2" placeholder="Empresa ficticia, situación concreta, recursos disponibles..."></textarea>
+            </div>
+            <div class="form-group full">
+              <label>¿Incluir en el caso?</label>
+              <div class="chip-group">
+                <div class="chip c4 selected" onclick="toggleChip(this)">📋 Descripción del cliente</div>
+                <div class="chip selected" onclick="toggleChip(this)">🎯 Objetivos claros</div>
+                <div class="chip c2 selected" onclick="toggleChip(this)">❓ Preguntas guía</div>
+                <div class="chip c3 selected" onclick="toggleChip(this)">📊 Rúbrica de evaluación</div>
+                <div class="chip" onclick="toggleChip(this)">🔍 Pistas de resolución</div>
+                <div class="chip c4" onclick="toggleChip(this)">✅ Solución modelo</div>
+              </div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-accent3" style="background:linear-gradient(135deg,#f87171,#dc2626);color:#fff" onclick="generarCasoFP()">🏭 Generar Caso Práctico</button>
+            <button class="btn btn-secondary" onclick="clearForm('fp')">✕ Limpiar</button>
+          </div>
+        </div>
+
+        <div class="loading-bar" id="fp_loading"></div>
+
+        <div class="output-container" id="fp_output">
+          <div class="output-header">
+            <div class="output-title">✅ Caso práctico generado</div>
+            <div class="output-actions">
+              <button class="btn btn-secondary" style="padding:6px 12px;font-size:12px" onclick="copyOutput('fp_content')">📋 Copiar</button>
+              <button class="btn btn-accent2" style="padding:6px 12px;font-size:12px" onclick="downloadOutput('fp_content','caso_fp')">⬇ Descargar</button>
+              <button class="btn btn-accent5" style="padding:6px 12px;font-size:12px" onclick="saveToHistorial('casos','fp_content')">💾 Guardar</button>
+            </div>
+          </div>
+          <div class="output-content" id="fp_content"></div>
+        </div>
+      </div>
+
+      <!-- HISTORIAL -->
+      <div class="tool-view" id="view-historial">
+        <div class="tool-header">
+          <div>
+            <div class="tool-title">📂 Historial</div>
+            <div class="tool-subtitle">Todos tus documentos generados guardados localmente</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🗂 Documentos guardados</div>
+          <div class="hist-list" id="historialList">
+            <div class="empty-state"><div class="empty-icon">📂</div>Aún no hay documentos guardados.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONFIG -->
+      <div class="tool-view" id="view-config">
+        <div class="tool-header">
+          <div>
+            <div class="tool-title">⚙️ Configuración</div>
+            <div class="tool-subtitle">Claves API, preferencias y ajustes de la app</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🔑 Claves API</div>
+          <p style="font-size:12px;color:var(--text-dim);font-family:var(--font-mono);margin-bottom:16px;line-height:1.6">
+            Las claves se guardan solo en tu navegador (localStorage). Nunca salen de tu dispositivo.
+          </p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>🤖 Anthropic (Claude)</label>
+              <div style="display:flex;gap:8px">
+                <input type="password" id="cfg_key_anthropic" placeholder="sk-ant-...">
+                <button class="btn btn-primary" style="padding:8px 14px;font-size:12px" onclick="saveKey('anthropic')">Guardar</button>
+              </div>
+              <div style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono);margin-top:4px">console.anthropic.com</div>
+            </div>
+            <div class="form-group">
+              <label>⚡ Groq</label>
+              <div style="display:flex;gap:8px">
+                <input type="password" id="cfg_key_groq" placeholder="gsk_...">
+                <button class="btn btn-primary" style="padding:8px 14px;font-size:12px" onclick="saveKey('groq')">Guardar</button>
+              </div>
+              <div style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono);margin-top:4px">console.groq.com</div>
+            </div>
+            <div class="form-group">
+              <label>🌐 OpenRouter (IAs gratuitas)</label>
+              <div style="display:flex;gap:8px">
+                <input type="password" id="cfg_key_openrouter" placeholder="sk-or-...">
+                <button class="btn btn-primary" style="padding:8px 14px;font-size:12px" onclick="saveKey('openrouter')">Guardar</button>
+              </div>
+              <div style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono);margin-top:4px">openrouter.ai · Free Router, Llama, Qwen y Trinity gratis</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">👤 Perfil docente</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Tu nombre</label>
+              <input type="text" id="cfg_nombre" placeholder="Prof. García">
+            </div>
+            <div class="form-group">
+              <label>Centro educativo</label>
+              <input type="text" id="cfg_centro" placeholder="IES...">
+            </div>
+            <div class="form-group">
+              <label>Departamento</label>
+              <input type="text" id="cfg_dept" placeholder="Informática, Ciencias...">
+            </div>
+            <div class="form-group">
+              <label>Nivel que imparto</label>
+              <select id="cfg_nivel_pref">
+                <option>ESO</option><option>Bachillerato</option>
+                <option>FP Grado Medio</option><option>FP Grado Superior</option><option>Varios</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="saveProfile()">💾 Guardar perfil</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🎨 Preferencias de generación</div>
+
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">Streaming en tiempo real</div>
+              <div class="toggle-sub">Muestra el texto mientras se genera</div>
+            </div>
+            <div class="toggle" id="toggle_streaming" onclick="toggleSetting('streaming')"></div>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">Guardar automáticamente al generar</div>
+              <div class="toggle-sub">Guarda en historial sin pulsar el botón</div>
+            </div>
+            <div class="toggle" id="toggle_autosave" onclick="toggleSetting('autosave')"></div>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">Incluir fecha en documentos</div>
+              <div class="toggle-sub">Añade la fecha al inicio de cada generación</div>
+            </div>
+            <div class="toggle on" id="toggle_fecha" onclick="toggleSetting('fecha')"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="color:var(--accent3)">⚠️ Zona de peligro</div>
+          <div class="btn-row">
+            <button class="btn btn-danger" onclick="clearAllData()">🗑 Borrar todos los datos</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content-area -->
+  </main>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ================================================
+// STATE
+// ================================================
+const state = {
+  currentAI: { id: 'groq-fast', name: 'Groq Llama 3.1', model: 'llama-3.1-8b-instant', provider: 'groq' },
+  diarioEntries: JSON.parse(localStorage.getItem('profesorIA_diario') || '[]'),
+  historial: JSON.parse(localStorage.getItem('profesorIA_historial') || '[]'),
+  settings: JSON.parse(localStorage.getItem('profesorIA_settings') || '{"streaming":false,"autosave":false,"fecha":true}'),
+  selectedSector: '',
+  selectedDiarioTipo: 'incidencia',
+  deferredPrompt: null
+};
+
+const OPENROUTER_FALLBACK_MODEL = 'openrouter/free';
+
+// ================================================
+// PWA INSTALL
+// ================================================
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  state.deferredPrompt = e;
+  document.getElementById('installBtn').classList.add('visible');
+});
+
+function installPWA() {
+  if (state.deferredPrompt) {
+    state.deferredPrompt.prompt();
+    state.deferredPrompt.userChoice.then(() => {
+      state.deferredPrompt = null;
+      document.getElementById('installBtn').classList.remove('visible');
+    });
+  }
+}
+
+// ================================================
+// NAVIGATION
+// ================================================
+function navigate(view) {
+  document.querySelectorAll('.tool-view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const el = document.getElementById('view-' + view);
+  if (el) el.classList.add('active');
+  const nav = document.getElementById('nav-' + view);
+  if (nav) nav.classList.add('active');
+  if (view === 'historial') renderHistorial();
+  if (view === 'dashboard') updateStats();
+  // close mobile sidebar
+  document.getElementById('sidebar').classList.remove('mobile-open');
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('mobile-open');
+}
+
+// ================================================
+// AI SELECTOR
+// ================================================
+function toggleAiDropdown() {
+  event.stopPropagation();
+  document.getElementById('aiDropdown').classList.toggle('open');
+}
+
+document.addEventListener('click', () => {
+  document.getElementById('aiDropdown').classList.remove('open');
+});
+
+function selectAI(id, name, model, provider) {
+  event.stopPropagation();
+  state.currentAI = { id, name, model, provider };
+  document.getElementById('currentAiName').textContent = name.split(' ')[0];
+  document.querySelectorAll('.ai-option').forEach(o => o.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  showToast('🤖', `IA seleccionada: ${name}`);
+}
+
+// ================================================
+// API KEYS
+// ================================================
+function getKey(provider) {
+  return localStorage.getItem('profesorIA_key_' + provider) || '';
+}
+
+function saveKey(provider) {
+  const val = document.getElementById('cfg_key_' + provider).value.trim();
+  if (!val) return showToast('⚠️', 'Ingresa una clave válida');
+  localStorage.setItem('profesorIA_key_' + provider, val);
+  document.getElementById('cfg_key_' + provider).value = '•'.repeat(20);
+  showToast('✅', `Clave de ${provider} guardada`);
+}
+
+async function readApiError(response) {
+  const raw = await response.text().catch(() => '');
+  if (!raw) return `Error ${response.status} de la API`;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed.error?.message || parsed.message || `Error ${response.status} de la API`;
+  } catch (_) {
+    return raw.slice(0, 240) || `Error ${response.status} de la API`;
+  }
+}
+
+// Load saved keys display
+window.addEventListener('load', () => {
+  const legacyXaiKey = localStorage.getItem('profesorIA_key_xai');
+  if (legacyXaiKey && !localStorage.getItem('profesorIA_key_groq')) {
+    localStorage.setItem('profesorIA_key_groq', legacyXaiKey);
+  }
+  ['anthropic','groq','openrouter'].forEach(p => {
+    if (getKey(p)) {
+      const el = document.getElementById('cfg_key_' + p);
+      if (el) el.placeholder = '••••••••••••••••••••';
+    }
+  });
+  loadProfile();
+  applySavedSettings();
+  updateStats();
+  renderDiario();
+});
+
+// ================================================
+// CALL AI
+// ================================================
+async function callAI(systemPrompt, userPrompt, onChunk) {
+  const { provider, model } = state.currentAI;
+  const key = getKey(provider);
+
+  if (!key) {
+    throw new Error(`No hay clave API para ${provider}. Ve a ⚙️ Configuración.`);
+  }
+
+  const streaming = state.settings.streaming && onChunk;
+
+  let url, headers, payload;
+
+  if (provider === 'anthropic') {
+    url = 'https://api.anthropic.com/v1/messages';
+    headers = {
+      'Content-Type': 'application/json',
+      'x-api-key': key,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    };
+    payload = {
+      model,
+      max_tokens: 4096,
+      stream: streaming,
+      system: systemPrompt,
+      messages: [{ role: 'user', content: userPrompt }]
+    };
+
+  } else if (provider === 'groq') {
+    url = 'https://api.groq.com/openai/v1/chat/completions';
+    headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` };
+    payload = {
+      model,
+      max_tokens: 4096,
+      temperature: 0.2,
+      stream: streaming,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt }
+      ]
+    };
+
+  } else if (provider === 'openrouter') {
+    url = 'https://openrouter.ai/api/v1/chat/completions';
+    headers = {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${key}`,
+      'HTTP-Referer': location.origin || 'https://github.com',
+      'X-Title': 'DaViN IA'
+    };
+    payload = {
+      model,
+      max_tokens: 4096,
+      temperature: 0.2,
+      stream: streaming,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt }
+      ]
+    };
+  }
+
+  let response = await fetch(url, { method: 'POST', headers, body: JSON.stringify(payload) });
+
+  if (!response.ok && provider === 'openrouter' && model !== OPENROUTER_FALLBACK_MODEL) {
+    const fallbackPayload = Object.assign({}, payload, { model: OPENROUTER_FALLBACK_MODEL });
+    response = await fetch(url, { method: 'POST', headers, body: JSON.stringify(fallbackPayload) });
+    if (response.ok) {
+      showToast('ℹ️', 'Modelo gratis no disponible; usando OpenRouter Free');
+    }
+  }
+
+  if (!response.ok) {
+    throw new Error(await readApiError(response));
+  }
+
+  if (!streaming) {
+    const data = await response.json();
+    if (provider === 'anthropic') return data.content[0].text;
+    return data.choices[0].message.content;
+  }
+
+  // STREAMING
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let fullText = '';
+  let buffer = '';
+
+  function appendStreamText(json) {
+    if (!json) return;
+    let text = '';
+    if (provider === 'anthropic') {
+      text = json.delta?.text || json.content_block?.text || '';
+    } else {
+      text = json.choices?.[0]?.delta?.content || '';
+    }
+    if (text) {
+      fullText += text;
+      onChunk(fullText);
+    }
+  }
+
+  function consumeSse(rawChunk) {
+    buffer += rawChunk;
+    const events = buffer.split('\n\n');
+    buffer = events.pop() || '';
+
+    for (const evt of events) {
+      const dataLines = evt.split('\n')
+        .filter(line => line.startsWith('data: '))
+        .map(line => line.slice(6).trim())
+        .filter(Boolean);
+
+      for (const data of dataLines) {
+        if (data === '[DONE]') continue;
+        try {
+          appendStreamText(JSON.parse(data));
+        } catch (_) {}
+      }
+    }
+  }
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    consumeSse(decoder.decode(value, { stream: true }));
+  }
+
+  consumeSse(decoder.decode());
+
+  if (!fullText.trim()) {
+    const retryPayload = Object.assign({}, payload, { stream: false });
+    const retryResponse = await fetch(url, { method: 'POST', headers, body: JSON.stringify(retryPayload) });
+    if (!retryResponse.ok) {
+      throw new Error(await readApiError(retryResponse));
+    }
+    const retryData = await retryResponse.json();
+    if (provider === 'anthropic') return retryData.content?.[0]?.text || '';
+    return retryData.choices?.[0]?.message?.content || '';
+  }
+
+  return fullText;
+}
+
+// ================================================
+// RENDER MARKDOWN SIMPLE
+// ================================================
+function renderMD(text) {
+  return text
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/\|(.+)\|/g, match => {
+      const cells = match.split('|').filter(c => c.trim());
+      return '<tr>' + cells.map(c => `<td>${c.trim()}</td>`).join('') + '</tr>';
+    })
+    .replace(/(<tr>.*<\/tr>\n?)+/g, match => `<table>${match}</table>`)
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>\n?)+/g, match => `<ul>${match}</ul>`)
+    .replace(/^(\d+)\. (.+)$/gm, '<li>$2</li>')
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/^(?!<[hHtTuUoOlLpP])(.+)$/gm, '$1')
+    ;
+}
+
+function normalizeHintText(text) {
+  return String(text || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+function resolveExamLanguage() {
+  const selected = document.getElementById('ex_language')?.value || 'auto';
+  if (selected !== 'auto') return selected;
+
+  const hints = normalizeHintText([
+    document.getElementById('ex_materia')?.value,
+    document.getElementById('ex_tema')?.value,
+    document.getElementById('ex_instrucciones')?.value
+  ].join(' '));
+
+  if (
+    hints.includes('in english') ||
+    hints.includes('all in english') ||
+    hints.includes('only english') ||
+    hints.includes('todo en ingles') ||
+    hints.includes('solo en ingles') ||
+    hints.includes('completamente en ingles') ||
+    hints.includes('english exam') ||
+    hints.includes('ingles') ||
+    hints.includes('english')
+  ) return 'en';
+
+  if (
+    hints.includes('en espanol') ||
+    hints.includes('solo en espanol') ||
+    hints.includes('todo en espanol') ||
+    hints.includes('in spanish')
+  ) return 'es';
+
+  return 'es';
+}
+
+function getExamLanguageRules(lang) {
+  if (lang === 'en') {
+    return {
+      label: 'English',
+      instructions:
+        'Write absolutely everything in English. Do not include any Spanish anywhere: not in the title, headings, instructions, questions, answer key, notes, or labels.'
+    };
+  }
+  return {
+    label: 'Español',
+    instructions:
+      'Escribe todo en español. No incluyas otro idioma salvo que el usuario lo pida explícitamente.'
+  };
+}
+
+// ================================================
+// GENERIC GENERATOR
+// ================================================
+async function runGenerator({ loadingId, outputId, contentId, systemPrompt, userPrompt, tool, label }) {
+  const loadingEl = document.getElementById(loadingId);
+  const outputEl = document.getElementById(outputId);
+  const contentEl = document.getElementById(contentId);
+
+  loadingEl.classList.add('active');
+  outputEl.classList.remove('visible');
+  contentEl.innerHTML = '';
+  contentEl.classList.add('stream-cursor');
+
+  try {
+    const fecha = state.settings.fecha
+      ? `\n\n[Contexto interno: hoy es ${new Date().toLocaleDateString('es-ES')}. Usa esta información solo si el usuario pide expresamente incluir la fecha o contextualizar el documento. No la añadas por defecto al resultado final.]`
+      : '';
+    const fullUser = userPrompt + fecha;
+
+    const result = await callAI(systemPrompt, fullUser, (partial) => {
+      contentEl.innerHTML = renderMD(partial);
+      contentEl.parentElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    if (!String(result || '').trim()) {
+      throw new Error('La API ha respondido sin texto. Prueba otra vez o deja desactivado el streaming.');
+    }
+
+    contentEl.classList.remove('stream-cursor');
+    contentEl.innerHTML = renderMD(result);
+    outputEl.classList.add('visible');
+    loadingEl.classList.remove('active');
+
+    updateStats(tool);
+    if (state.settings.autosave) saveToHistorial(tool, contentId);
+    showToast('✅', `${label} generado correctamente`);
+    return result;
+
+  } catch (err) {
+    loadingEl.classList.remove('active');
+    contentEl.classList.remove('stream-cursor');
+    showToast('❌', err.message, 'error');
+    throw err;
+  }
+}
+
+// ================================================
+// RÚBRICAS
+// ================================================
+async function generarRubrica() {
+  const materia = document.getElementById('rub_materia').value || 'la materia indicada';
+  const nivel = document.getElementById('rub_nivel').value;
+  const tipo = document.getElementById('rub_tipo').value;
+  const criterios = document.getElementById('rub_criterios').value;
+  const niveles = document.getElementById('rub_niveles').value;
+  const normativa = document.getElementById('rub_normativa').value;
+  const desc = document.getElementById('rub_descripcion').value;
+  const comps = [...document.querySelectorAll('#rub_competencias .chip.selected')].map(c => c.textContent).join(', ');
+
+  const systemPrompt = `Eres un experto en didáctica y evaluación educativa española. Generas rúbricas de evaluación profesionales, detalladas y directamente utilizables por docentes. Siempre estructuras la respuesta con secciones claras usando markdown con tablas cuando sea apropiado. Eres preciso, práctico y evitas el relleno genérico.`;
+
+  const userPrompt = `Genera una rúbrica de evaluación COMPLETA y DETALLADA con las siguientes características:
+
+- Materia/Módulo: ${materia}
+- Nivel educativo: ${nivel}
+- Tipo de actividad: ${tipo}
+- Número de criterios de evaluación: ${criterios}
+- Niveles de desempeño: ${niveles}
+- Marco normativo: ${normativa}
+- Competencias clave: ${comps || 'No especificadas'}
+- Descripción de la actividad: ${desc || 'Actividad estándar para este nivel y materia'}
+
+La rúbrica debe incluir:
+1. **Título y datos de identificación** de la rúbrica
+2. **Tabla de rúbrica completa** con todos los criterios y niveles de desempeño bien definidos (descripciones concretas y observables, no vagas)
+3. **Ponderación** de cada criterio (que sumen 100%)
+4. **Instrucciones de uso** para el docente (2-3 líneas)
+5. **Nota mínima para superar** y criterios de no superación si los hay
+
+Usa formato de tabla markdown para la rúbrica. Los descriptores de cada nivel deben ser CONCRETOS y OBSERVABLES (no "lo hace bien" sino exactamente qué hace).`;
+
+  await runGenerator({
+    loadingId: 'rub_loading', outputId: 'rub_output', contentId: 'rub_content',
+    systemPrompt, userPrompt, tool: 'rubricas', label: 'Rúbrica'
+  });
+}
+
+// ================================================
+// EXÁMENES
+// ================================================
+async function generarExamen() {
+  const materia = document.getElementById('ex_materia').value || 'la materia';
+  const nivel = document.getElementById('ex_nivel').value;
+  const variantes = document.getElementById('ex_variantes').value;
+  const duracion = document.getElementById('ex_duracion').value;
+  const language = resolveExamLanguage();
+  const languageRules = getExamLanguageRules(language);
+  const tema = document.getElementById('ex_tema').value;
+  const instrucciones = document.getElementById('ex_instrucciones').value;
+  const tipos = [...document.querySelectorAll('#view-examenes .chip.selected')].map(c => c.textContent).join(', ');
+
+  const systemPrompt = `Eres un docente experto creando exámenes de alta calidad para educación española. Generas exámenes completos, listos para imprimir, con instrucciones claras para el alumno. Si hay variantes, las numeras claramente. Incluyes siempre la puntuación de cada pregunta y el tiempo total. Para las variantes, cambias el orden de preguntas, los valores numéricos o los casos, manteniendo el mismo nivel de dificultad.
+
+REGLAS INVIOLABLES:
+- Debes obedecer exactamente el idioma de salida pedido por el usuario, aunque el resto del prompt esté en español.
+- Nunca inventes datos administrativos o personales: no pongas nombre del alumno, fecha, grupo, centro, profesor, curso concreto, nota ni firmas salvo que el usuario los haya escrito explícitamente.
+- No añadas la fecha actual por tu cuenta.
+- Si el usuario no ha pedido cabecera administrativa, no la incluyas.
+- Si el usuario pide soluciones, entrégalas en el mismo idioma del examen.
+- No añadas contexto ficticio, lecturas inventadas o instrucciones no solicitadas solo para “rellenar”.`;
+
+  const userPrompt = `Genera un examen COMPLETO listo para usar en clase con estas características:
+
+- Materia: ${materia}
+- Nivel: ${nivel}
+- Número de variantes: ${variantes}
+- Duración: ${duracion} minutos
+- Idioma obligatorio de salida: ${languageRules.label}
+- Tema/Contenido: ${tema || 'Temario general de la materia para este nivel'}
+- Tipos de preguntas: ${tipos || 'Mix variado'}
+- Instrucciones extra: ${instrucciones || 'Ninguna'}
+
+Regla absoluta de idioma:
+- ${languageRules.instructions}
+
+Reglas absolutas de contenido:
+- No inventes ni rellenes nombre, fecha, grupo, centro, profesor o nota.
+- No pongas una fecha, ni siquiera en blanco, salvo que yo la haya pedido explícitamente.
+- No pongas “Nombre del alumno”, “Date”, “Grupo”, “Score” ni nada similar salvo que yo lo pida.
+- No añadas textos de apoyo, lecturas, nombres propios o situaciones ficticias que no te haya pedido.
+
+Para cada variante incluye:
+1. Un título claro de la variante en el idioma obligatorio.
+2. Instrucciones generales para el alumno en el idioma obligatorio.
+3. Todas las preguntas con puntuación clara (total: 10 puntos).
+4. Si procede, una hoja de respuestas o soluciones claramente separada y en el mismo idioma.
+
+Si hay varias variantes, etiquétalas claramente en el idioma obligatorio. Las preguntas deben ser diferentes entre variantes (distinto orden, distintos valores, distintos casos) para evitar copias.`;
+
+  await runGenerator({
+    loadingId: 'ex_loading', outputId: 'ex_output', contentId: 'ex_content',
+    systemPrompt, userPrompt, tool: 'examenes', label: 'Examen'
+  });
+}
+
+// ================================================
+// UNIDAD DIDÁCTICA
+// ================================================
+async function generarUD() {
+  const materia = document.getElementById('ud_materia').value || 'la materia';
+  const nivel = document.getElementById('ud_nivel').value;
+  const horas = document.getElementById('ud_horas').value;
+  const sesiones = document.getElementById('ud_sesiones').value;
+  const titulo = document.getElementById('ud_titulo').value;
+  const contenidos = document.getElementById('ud_contenidos').value;
+  const contexto = document.getElementById('ud_contexto').value;
+  const metodologia = [...document.querySelectorAll('#view-ud .chip.selected')].map(c => c.textContent).join(', ');
+
+  const systemPrompt = `Eres un especialista en programación didáctica española con profundo conocimiento de LOMLOE, LOGSE y normativa de FP. Creas unidades didácticas completas, bien estructuradas, directamente utilizables para la programación docente. Tus UD son profesionales, con criterios de evaluación concretos y actividades prácticas reales.`;
+
+  const userPrompt = `Genera una UNIDAD DIDÁCTICA COMPLETA y lista para incluir en la programación docente:
+
+- Materia/Módulo: ${materia}
+- Nivel: ${nivel}
+- Título de la UD: ${titulo || `Unidad didáctica de ${materia}`}
+- Horas totales: ${horas}h en ${sesiones} sesiones
+- Contenidos a cubrir: ${contenidos || 'Los estándar para este nivel y materia'}
+- Metodología: ${metodologia}
+- Contexto del aula: ${contexto || 'Grupo estándar'}
+
+La UD debe incluir:
+1. **Identificación** (datos identificativos, temporalización, justificación curricular)
+2. **Objetivos** (generales y específicos)
+3. **Competencias clave** vinculadas
+4. **Contenidos** (conceptuales, procedimentales, actitudinales)
+5. **Metodología** detallada
+6. **Secuenciación de sesiones** (tabla con nº sesión, tema, actividades, recursos, tiempo)
+7. **Actividades** (mínimo 3 actividades detalladas: inicio, desarrollo y cierre)
+8. **Atención a la diversidad** (adaptaciones NEE y alumnos avanzados)
+9. **Evaluación** (criterios, estándares, instrumentos, rúbrica o criterios de calificación)
+10. **Recursos y materiales**
+11. **Actividades de recuperación**`;
+
+  await runGenerator({
+    loadingId: 'ud_loading', outputId: 'ud_output', contentId: 'ud_content',
+    systemPrompt, userPrompt, tool: 'ud', label: 'Unidad Didáctica'
+  });
+}
+
+// ================================================
+// ADAPTADOR
+// ================================================
+async function generarAdaptacion() {
+  const texto = document.getElementById('adap_texto').value;
+  if (!texto.trim()) return showToast('⚠️', 'Pega un texto para adaptar');
+  const materia = document.getElementById('adap_materia').value || 'la materia';
+  const nivel = document.getElementById('adap_nivel').value;
+  const versiones = [...document.querySelectorAll('#view-adaptador .chip.selected')].map(c => c.textContent).join(', ');
+
+  const systemPrompt = `Eres un experto en adaptaciones curriculares y atención a la diversidad en educación española. Adaptas materiales didácticos con precisión pedagógica. Para las adaptaciones NEE usas lenguaje sencillo, oraciones cortas, vocabulario básico y mucho apoyo contextual. Para la versión avanzada añades profundidad, conexiones interdisciplinares y pensamiento crítico. Siempre mantienes el contenido curricular esencial.`;
+
+  const userPrompt = `Adapta el siguiente material didáctico de ${materia} (nivel: ${nivel}).
+
+TEXTO ORIGINAL:
+"""
+${texto}
+"""
+
+Genera las siguientes versiones/elementos (${versiones}):
+
+Para cada versión usa un encabezado claro con ##. Mantén el contenido esencial pero adapta el lenguaje y la profundidad según el perfil:
+- **NEE/Simplificada**: Frases cortas, vocabulario básico, analogías con la vida cotidiana, sin tecnicismos (o con explicación inmediata), negrita en conceptos clave
+- **Estándar**: El texto mejorado y estructurado de forma clara para el alumno medio
+- **Avanzada/Enriquecida**: Añade profundidad, fuentes para ampliar, conexiones con otras materias, preguntas de reflexión crítica
+- **Glosario**: Términos técnicos del texto con definición clara y ejemplo
+- **Preguntas test**: 10 preguntas de opción múltiple con 4 opciones y respuesta correcta indicada
+- **Lenguaje fácil**: Versión con estructura muy simple, viñetas, frases de máximo 15 palabras`;
+
+  await runGenerator({
+    loadingId: 'adap_loading', outputId: 'adap_output', contentId: 'adap_content',
+    systemPrompt, userPrompt, tool: 'adaptaciones', label: 'Adaptación'
+  });
+}
+
+// ================================================
+// DIARIO
+// ================================================
+let tipoColors = {
+  incidencia: { bg: 'rgba(248,113,113,0.1)', icon: '⚠️' },
+  positivo: { bg: 'rgba(246,201,14,0.1)', icon: '⭐' },
+  academico: { bg: 'rgba(99,179,237,0.1)', icon: '📚' },
+  conducta: { bg: 'rgba(167,139,250,0.1)', icon: '🚦' },
+  familia: { bg: 'rgba(52,211,153,0.1)', icon: '👨‍👩‍👧' },
+  nota: { bg: 'rgba(255,255,255,0.05)', icon: '📝' }
+};
+
+function selectDiarioTipo(el, tipo) {
+  document.querySelectorAll('#view-diario .chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.selectedDiarioTipo = tipo;
+}
+
+function addDiarioEntry() {
+  const alumno = document.getElementById('dia_alumno').value.trim();
+  const grupo = document.getElementById('dia_grupo').value.trim();
+  const texto = document.getElementById('dia_texto').value.trim();
+  if (!alumno || !texto) return showToast('⚠️', 'Alumno y observación son obligatorios');
+
+  state.diarioEntries.push({
+    id: Date.now(),
+    alumno, grupo, texto,
+    tipo: state.selectedDiarioTipo,
+    fecha: new Date().toLocaleDateString('es-ES', { day:'2-digit', month:'2-digit', year:'numeric' }),
+    hora: new Date().toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' })
+  });
+
+  localStorage.setItem('profesorIA_diario', JSON.stringify(state.diarioEntries));
+  document.getElementById('dia_alumno').value = '';
+  document.getElementById('dia_texto').value = '';
+  renderDiario();
+  showToast('✅', `Entrada añadida para ${alumno}`);
+  updateStats();
+}
+
+function renderDiario() {
+  const list = document.getElementById('diarioList');
+  document.getElementById('diarioCount').textContent = state.diarioEntries.length;
+
+  if (!state.diarioEntries.length) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">📊</div>No hay entradas. Comienza registrando observaciones.</div>';
+    return;
+  }
+
+  list.innerHTML = [...state.diarioEntries].reverse().map(e => {
+    const t = tipoColors[e.tipo] || tipoColors.nota;
+    return `<div class="diario-item">
+      <div class="diario-type" style="background:${t.bg}">${t.icon}</div>
+      <div style="flex:1">
+        <div class="diario-meta">${e.fecha} ${e.hora} · ${e.alumno}${e.grupo ? ` · ${e.grupo}` : ''}</div>
+        <div class="diario-text">${e.texto}</div>
+      </div>
+      <div onclick="deleteDiarioEntry(${e.id})" style="cursor:pointer;color:var(--text-muted);padding:4px;transition:color 0.15s" onmouseover="this.style.color='var(--accent3)'" onmouseout="this.style.color='var(--text-muted)'">✕</div>
+    </div>`;
+  }).join('');
+}
+
+function deleteDiarioEntry(id) {
+  state.diarioEntries = state.diarioEntries.filter(e => e.id !== id);
+  localStorage.setItem('profesorIA_diario', JSON.stringify(state.diarioEntries));
+  renderDiario();
+  updateStats();
+}
+
+function clearDiario() {
+  if (!confirm('¿Borrar todas las entradas del diario?')) return;
+  state.diarioEntries = [];
+  localStorage.setItem('profesorIA_diario', JSON.stringify([]));
+  renderDiario();
+  updateStats();
+  showToast('🗑', 'Diario vaciado');
+}
+
+async function generarInformeDiario() {
+  if (!state.diarioEntries.length) return showToast('⚠️', 'No hay entradas en el diario');
+
+  const filtro = document.getElementById('dia_filtro_alumno').value.trim().toLowerCase();
+  const tipoInforme = document.getElementById('dia_tipo_informe').value;
+  let entries = state.diarioEntries;
+  if (filtro) entries = entries.filter(e => e.alumno.toLowerCase().includes(filtro));
+  if (!entries.length) return showToast('⚠️', 'No hay entradas para ese alumno');
+
+  const systemPrompt = `Eres un orientador y docente experto en redacción de informes educativos. Generas informes profesionales, objetivos y constructivos. Tu lenguaje es formal pero empático, y siempre orientas hacia la mejora. Estructuras los informes de forma clara y accionable.`;
+
+  const userPrompt = `Genera un "${tipoInforme}" basado en las siguientes observaciones del docente:
+
+${entries.map(e => `[${e.fecha} ${e.hora}] ${e.alumno}${e.grupo ? ` (${e.grupo})` : ''} — Tipo: ${e.tipo} — "${e.texto}"`).join('\n')}
+
+El informe debe:
+1. Ser formal y profesional
+2. Resumir los patrones observados
+3. Destacar aspectos positivos y áreas de mejora
+4. Proponer acciones concretas (para docente, familia y/o alumno según el tipo)
+5. Incluir fecha del informe y período cubierto
+6. Tener formato adecuado para ${tipoInforme}
+
+Si hay varios alumnos, agrupa por alumno. Si hay un solo alumno, hazlo más detallado y personalizado.`;
+
+  await runGenerator({
+    loadingId: 'dia_loading', outputId: 'dia_output', contentId: 'dia_content',
+    systemPrompt, userPrompt, tool: 'informes', label: 'Informe'
+  });
+}
+
+// ================================================
+// CASOS FP
+// ================================================
+function selectSector(el, sector) {
+  document.querySelectorAll('.sector-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.selectedSector = sector;
+}
+
+async function generarCasoFP() {
+  const sector = state.selectedSector;
+  if (!sector) return showToast('⚠️', 'Selecciona un sector profesional');
+  const modulo = document.getElementById('fp_modulo').value || 'módulo del ciclo';
+  const nivel = document.getElementById('fp_nivel').value;
+  const dificultad = document.getElementById('fp_dificultad').value;
+  const trabajo = document.getElementById('fp_trabajo').value;
+  const contexto = document.getElementById('fp_contexto').value;
+  const incluir = [...document.querySelectorAll('#view-casos .chip.selected')].map(c => c.textContent).join(', ');
+
+  const systemPrompt = `Eres un docente de FP con experiencia real en el sector ${sector} y experto en metodologías activas. Creas casos prácticos realistas que simulan situaciones reales del mundo laboral. Tus casos son concretos, con datos específicos, nombres de empresas ficticias pero verosímiles, y situaciones que los alumnos encuentran motivadoras porque se ven en el rol profesional.`;
+
+  const userPrompt = `Genera un CASO PRÁCTICO COMPLETO para FP del sector ${sector}:
+
+- Módulo: ${modulo}
+- Nivel: ${nivel}
+- Dificultad: ${dificultad}
+- Modalidad de trabajo: ${trabajo}
+- Contexto específico: ${contexto || 'Empresa del sector real'}
+- Elementos a incluir: ${incluir}
+
+El caso debe:
+1. Tener un **nombre atractivo** que capture la atención del alumno
+2. Presentar una situación REAL y verosímil del sector (con empresa ficticia, datos concretos, nombres...)
+3. Describir el ROL del alumno claramente (eres el/la técnico/a de...)
+4. Plantear el problema o reto de forma clara y contextualizada
+5. Incluir todos los elementos marcados (descripción cliente, objetivos, preguntas guía, rúbrica, pistas, solución)
+6. Tener un nivel de complejidad acorde a ${dificultad}
+
+El caso debe ser suficientemente rico para que los alumnos no lo resuelvan en 10 minutos pero tampoco sea frustrante. Usa jerga real del sector.`;
+
+  await runGenerator({
+    loadingId: 'fp_loading', outputId: 'fp_output', contentId: 'fp_content',
+    systemPrompt, userPrompt, tool: 'casos', label: 'Caso FP'
+  });
+}
+
+// ================================================
+// UTILS
+// ================================================
+function toggleChip(el) {
+  el.classList.toggle('selected');
+}
+
+function clearForm(prefix) {
+  document.querySelectorAll(`[id^="${prefix}_"]`).forEach(el => {
+    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.value = '';
+    if (el.tagName === 'SELECT') el.selectedIndex = 0;
+  });
+  document.getElementById(`${prefix}_output`)?.classList.remove('visible');
+}
+
+function copyOutput(contentId) {
+  const text = document.getElementById(contentId).innerText;
+  navigator.clipboard.writeText(text).then(() => showToast('📋', 'Copiado al portapapeles'));
+}
+
+function downloadOutput(contentId, filename) {
+  const text = document.getElementById(contentId).innerText;
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${filename}_${Date.now()}.txt`;
+  a.click();
+  showToast('⬇', 'Descarga iniciada');
+}
+
+function saveToHistorial(tipo, contentId) {
+  const text = document.getElementById(contentId).innerText;
+  if (!text.trim()) return showToast('⚠️', 'No hay contenido para guardar');
+  const icons = { rubricas:'🎯', examenes:'📝', ud:'📚', adaptaciones:'🔄', informes:'📊', casos:'🏭' };
+  state.historial.unshift({
+    id: Date.now(),
+    tipo,
+    icon: icons[tipo] || '📄',
+    titulo: text.substring(0, 60).replace(/\n/g, ' ') + '...',
+    contenido: text,
+    fecha: new Date().toLocaleDateString('es-ES'),
+    ai: state.currentAI.name
+  });
+  if (state.historial.length > 50) state.historial = state.historial.slice(0, 50);
+  localStorage.setItem('profesorIA_historial', JSON.stringify(state.historial));
+  showToast('💾', 'Guardado en historial');
+  updateStats();
+}
+
+function renderHistorial() {
+  const list = document.getElementById('historialList');
+  if (!state.historial.length) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">📂</div>Aún no hay documentos guardados.<br>Usa el botón 💾 en cualquier herramienta.</div>';
+    return;
+  }
+  list.innerHTML = state.historial.map(h => `
+    <div class="hist-item" onclick="viewHistItem(${h.id})">
+      <div class="hist-icon">${h.icon}</div>
+      <div class="hist-info">
+        <div class="hist-name">${h.titulo}</div>
+        <div class="hist-meta">${h.fecha} · ${h.tipo} · ${h.ai}</div>
+      </div>
+      <div class="hist-del" onclick="event.stopPropagation();deleteHistItem(${h.id})">🗑</div>
+    </div>
+  `).join('');
+}
+
+function viewHistItem(id) {
+  const item = state.historial.find(h => h.id === id);
+  if (!item) return;
+  const win = window.open('', '_blank');
+  win.document.write(`<html><head><meta charset="UTF-8"><title>${item.titulo}</title><style>body{font-family:Georgia,serif;max-width:800px;margin:40px auto;padding:20px;line-height:1.7;color:#333}</style></head><body><pre style="white-space:pre-wrap;font-family:inherit">${item.contenido}</pre></body></html>`);
+}
+
+function deleteHistItem(id) {
+  state.historial = state.historial.filter(h => h.id !== id);
+  localStorage.setItem('profesorIA_historial', JSON.stringify(state.historial));
+  renderHistorial();
+  updateStats();
+}
+
+function updateStats(tool) {
+  const stats = JSON.parse(localStorage.getItem('profesorIA_stats') || '{"total":0,"rubricas":0,"examenes":0}');
+  if (tool) {
+    stats.total++;
+    if (tool === 'rubricas') stats.rubricas++;
+    if (tool === 'examenes') stats.examenes++;
+    localStorage.setItem('profesorIA_stats', JSON.stringify(stats));
+  }
+  document.getElementById('statTotal').textContent = stats.total || 0;
+  document.getElementById('statRubricas').textContent = stats.rubricas || 0;
+  document.getElementById('statExamenes').textContent = stats.examenes || 0;
+  document.getElementById('statAlumnos').textContent = [...new Set(state.diarioEntries.map(e => e.alumno))].length;
+}
+
+// ================================================
+// PROFILE & SETTINGS
+// ================================================
+function saveProfile() {
+  const profile = {
+    nombre: document.getElementById('cfg_nombre').value,
+    centro: document.getElementById('cfg_centro').value,
+    dept: document.getElementById('cfg_dept').value,
+    nivel: document.getElementById('cfg_nivel_pref').value
+  };
+  localStorage.setItem('profesorIA_profile', JSON.stringify(profile));
+  showToast('✅', 'Perfil guardado');
+}
+
+function loadProfile() {
+  const p = JSON.parse(localStorage.getItem('profesorIA_profile') || '{}');
+  if (p.nombre) document.getElementById('cfg_nombre').value = p.nombre;
+  if (p.centro) document.getElementById('cfg_centro').value = p.centro;
+  if (p.dept) document.getElementById('cfg_dept').value = p.dept;
+}
+
+function toggleSetting(key) {
+  state.settings[key] = !state.settings[key];
+  const el = document.getElementById('toggle_' + key);
+  el.classList.toggle('on', state.settings[key]);
+  localStorage.setItem('profesorIA_settings', JSON.stringify(state.settings));
+}
+
+function applySavedSettings() {
+  Object.keys(state.settings).forEach(key => {
+    const el = document.getElementById('toggle_' + key);
+    if (el) el.classList.toggle('on', state.settings[key]);
+  });
+}
+
+function clearAllData() {
+  if (!confirm('¿Borrar TODOS los datos de DaViN IA? Esta acción no se puede deshacer.')) return;
+  ['profesorIA_diario','profesorIA_historial','profesorIA_stats','profesorIA_profile','profesorIA_settings',
+   'profesorIA_key_anthropic','profesorIA_key_groq','profesorIA_key_xai','profesorIA_key_openrouter'].forEach(k => localStorage.removeItem(k));
+  showToast('🗑', 'Todos los datos borrados');
+  location.reload();
+}
+
+// ================================================
+// SERVICE WORKER
+// ================================================
+// ================================================
+// THEME SYSTEM
+// ================================================
+const THEMES = {
+  white: {
+    '--bg': '#ffffff', '--bg2': '#f7f8fc', '--bg3': '#eef1f7',
+    '--border': '#dde2ec', '--border-active': '#2563eb',
+    '--text': '#0f1729', '--text-dim': '#4a5578', '--text-muted': '#94a3b8',
+    '--accent': '#2563eb', '--accent2': '#d97706', '--accent3': '#dc2626',
+    '--accent4': '#7c3aed', '--accent5': '#059669',
+    '--glow': 'rgba(37,99,235,0.10)', '--card-bg': '#ffffff',
+    '--shadow-sm': '0 1px 3px rgba(15,23,41,0.06)',
+    '--shadow-md': '0 4px 16px rgba(15,23,41,0.08)',
+    '--shadow-lg': '0 12px 40px rgba(15,23,41,0.12)',
+    'body-bg': '#ffffff', 'meta': '#ffffff'
+  },
+  blue: {
+    '--bg': '#eff6ff', '--bg2': '#dbeafe', '--bg3': '#bfdbfe',
+    '--border': '#93c5fd', '--border-active': '#2563eb',
+    '--text': '#1e3a5f', '--text-dim': '#3b5998', '--text-muted': '#60a5fa',
+    '--accent': '#2563eb', '--accent2': '#d97706', '--accent3': '#dc2626',
+    '--accent4': '#7c3aed', '--accent5': '#059669',
+    '--glow': 'rgba(37,99,235,0.15)', '--card-bg': '#ffffff',
+    '--shadow-sm': '0 1px 3px rgba(37,99,235,0.08)',
+    '--shadow-md': '0 4px 16px rgba(37,99,235,0.10)',
+    '--shadow-lg': '0 12px 40px rgba(37,99,235,0.14)',
+    'body-bg': '#eff6ff', 'meta': '#eff6ff'
+  },
+  green: {
+    '--bg': '#f0fdf4', '--bg2': '#dcfce7', '--bg3': '#bbf7d0',
+    '--border': '#86efac', '--border-active': '#16a34a',
+    '--text': '#14532d', '--text-dim': '#166534', '--text-muted': '#4ade80',
+    '--accent': '#16a34a', '--accent2': '#d97706', '--accent3': '#dc2626',
+    '--accent4': '#7c3aed', '--accent5': '#059669',
+    '--glow': 'rgba(22,163,74,0.12)', '--card-bg': '#ffffff',
+    '--shadow-sm': '0 1px 3px rgba(22,163,74,0.08)',
+    '--shadow-md': '0 4px 16px rgba(22,163,74,0.10)',
+    '--shadow-lg': '0 12px 40px rgba(22,163,74,0.14)',
+    'body-bg': '#f0fdf4', 'meta': '#f0fdf4'
+  },
+  purple: {
+    '--bg': '#faf5ff', '--bg2': '#f3e8ff', '--bg3': '#e9d5ff',
+    '--border': '#c4b5fd', '--border-active': '#7c3aed',
+    '--text': '#3b0764', '--text-dim': '#6d28d9', '--text-muted': '#a78bfa',
+    '--accent': '#7c3aed', '--accent2': '#d97706', '--accent3': '#dc2626',
+    '--accent4': '#2563eb', '--accent5': '#059669',
+    '--glow': 'rgba(124,58,237,0.12)', '--card-bg': '#ffffff',
+    '--shadow-sm': '0 1px 3px rgba(124,58,237,0.08)',
+    '--shadow-md': '0 4px 16px rgba(124,58,237,0.10)',
+    '--shadow-lg': '0 12px 40px rgba(124,58,237,0.14)',
+    'body-bg': '#faf5ff', 'meta': '#faf5ff'
+  },
+  warm: {
+    '--bg': '#fffbeb', '--bg2': '#fef3c7', '--bg3': '#fde68a',
+    '--border': '#fcd34d', '--border-active': '#d97706',
+    '--text': '#451a03', '--text-dim': '#92400e', '--text-muted': '#fbbf24',
+    '--accent': '#d97706', '--accent2': '#2563eb', '--accent3': '#dc2626',
+    '--accent4': '#7c3aed', '--accent5': '#059669',
+    '--glow': 'rgba(217,119,6,0.12)', '--card-bg': '#ffffff',
+    '--shadow-sm': '0 1px 3px rgba(217,119,6,0.08)',
+    '--shadow-md': '0 4px 16px rgba(217,119,6,0.10)',
+    '--shadow-lg': '0 12px 40px rgba(217,119,6,0.14)',
+    'body-bg': '#fffbeb', 'meta': '#fffbeb'
+  },
+  dark: {
+    '--bg': '#050b17', '--bg2': '#081121', '--bg3': '#0e1b35',
+    '--border': 'rgba(114,147,207,0.18)', '--border-active': '#76b8ff',
+    '--text': '#f7fbff', '--text-dim': '#bfd1ef', '--text-muted': '#7f99c1',
+    '--accent': '#6cb8ff', '--accent2': '#e5b04d', '--accent3': '#ff7c80',
+    '--accent4': '#8f86ff', '--accent5': '#44d0b3',
+    '--glow': 'rgba(108,184,255,0.16)',
+    '--card-bg': 'linear-gradient(180deg, rgba(10,22,44,0.94), rgba(7,15,32,0.96))',
+    '--shadow-sm': '0 12px 30px rgba(2,8,22,0.26)',
+    '--shadow-md': '0 22px 60px rgba(2,8,22,0.34)',
+    '--shadow-lg': '0 30px 100px rgba(2,8,22,0.42)',
+    'body-bg': '#050b17', 'meta': '#050b17'
+  }
+};
+
+function applyTheme(name) {
+  const t = THEMES[name] || THEMES.white;
+  const root = document.documentElement;
+  Object.entries(t).forEach(([k, v]) => {
+    if (k.startsWith('--')) root.style.setProperty(k, v);
+  });
+  document.body.style.background = t['body-bg'];
+  const meta = document.getElementById('themeColorMeta');
+  if (meta) meta.setAttribute('content', t.meta);
+  // Update dot color
+  const dot = document.getElementById('themePickerDot');
+  if (dot) dot.style.background = t['--accent'];
+  // Update checks
+  Object.keys(THEMES).forEach(k => {
+    const el = document.getElementById('check-' + k);
+    if (el) el.style.display = k === name ? 'inline' : 'none';
+  });
+  // Update active class
+  document.querySelectorAll('.theme-option').forEach(el => {
+    el.classList.toggle('active', el.dataset.theme === name);
+  });
+}
+
+function setTheme(name) {
+  localStorage.setItem('profesorIA_theme', name);
+  applyTheme(name);
+  document.getElementById('themeDropdown').classList.remove('open');
+}
+
+function toggleThemePicker(e) {
+  e.stopPropagation();
+  document.getElementById('themeDropdown').classList.toggle('open');
+  document.getElementById('aiDropdown').classList.remove('open');
+}
+
+// Init theme on load
+(function() {
+  const saved = localStorage.getItem('profesorIA_theme') || 'white';
+  applyTheme(saved);
+})();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('[PWA] SW registrado:', reg.scope))
+      .catch(err => console.warn('[PWA] SW error:', err));
+  });
+}
+
+// ================================================
+// TOAST
+// ================================================
+function showToast(icon, msg, type = 'info') {
+  const colors = { info: 'var(--accent)', error: 'var(--accent3)', success: 'var(--accent5)' };
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = `<span style="font-size:18px">${icon}</span><span style="color:${colors[type]||colors.info};font-size:13px">${msg}</span>`;
+  document.getElementById('toastContainer').appendChild(toast);
+  setTimeout(() => toast.remove(), 4000);
+}
+</script>
+</body>
+</html>
